@@ -16,7 +16,7 @@
 - [Email verification & BREVO_API_KEY](email-verification-brevo.md) — email mati: cek secret hilang ATAU Brevo 401 "unrecognised IP" (fitur Authorized IPs harus dinonaktifkan, IP Replit berubah-ubah).
 - [Session cookie SameSite & Replit proxy](session-cookie-samesite.md) — "login tak tersimpan setelah tutup browser" = cookie SameSite=None dibuang proteksi 3rd-party; fix sameSite:lax. Dev proxy paksa None — verifikasi di app published.
 - [Acuan kanonik proyek](canonical-reference.md) — sumber identitas/visi/arsitektur Gustafta = `replit.md`; dokumen genesis `.local/gustafta-pedoman.md` sudah TIDAK ADA, jangan cari lagi.
-- [Reposisi AI Organization Builder](ai-organization-builder.md) — Gustafta naik dari "AI Chatbot Builder" → platform yang ubah pengetahuan manusia jadi organisasi AI (berpikir/kolaborasi/karya/bisnis). Bertahap.
+- [Reposisi AI Organization Builder](ai-organization-builder.md) — Gustafta naik dari "AI Chatbot Builder" → platform organisasi AI; bedakan alur perumusan Series→Goal→Modul→Agen dari hierarki runtime.
 - [Framework Visibility Strategy](framework-visibility-strategy.md) — Framework™ login-gated, tidak dibuka penuh ke publik sampai maturity. Dua segmen berbeda: Profesional (tak peduli Framework) vs AI Builder (tertarik Framework).
 - [Struktur landing persuasif](landing-page-persuasion.md) — kerangka PAS→AIDA standar untuk rombak landing "katalog" jadi halaman jualan; tanpa testimoni palsu, harga dari sumber resmi.
 - [Pricing single source](pricing-single-source.md) — semua harga produk berasal dari client/src/data/pricing.ts; jangan hardcode string harga di halaman. Jasa = 4 SERVICE_TIERS kanonik.

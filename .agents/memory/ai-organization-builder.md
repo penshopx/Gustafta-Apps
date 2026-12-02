@@ -12,6 +12,12 @@ Gustafta = **AI Organization Builder**: platform yang mengubah **pengetahuan man
 - **Bertahap, pelan-pelan** (permintaan eksplisit owner). Jangan rombak besar sekaligus. Kunci konsep/narasi dulu sebelum sentuh kode/UI.
 - Fondasi teknis SUDAH ADA — ini reframing + pendalaman, bukan bangun dari nol.
 
+## Dua kerangka yang harus dibedakan (dikonfirmasi pemilik, 3 Desember 2026)
+- **Perumusan AI Builder:** Series/domain → Goal/hasil → Modul/kapabilitas → Agen/pelaksana beserta alat bantu yang dipakainya → Orkestrasi dan evaluasi bila diperlukan. Alat bantu adalah sumber daya/kemampuan, bukan jenjang yang setara dengan agen. Orkestrasi MultiClaw hanya diperlukan saat beberapa agen perlu dikoordinasikan; chatbot tunggal tidak harus melewati tahap itu.
+- **Hierarki runtime agen:** Master → Series HUB → Sub-HUB → Specialist → Deep Specialist. Ini struktur organisasi/runtime agen yang sudah dicatat dalam `replit.md`, bukan tahap perumusan Blueprint.
+- **Why:** L1–L5 telah dipakai untuk hierarki runtime; memakai label yang sama bagi Series→Goal→Modul→Agen akan mencampur desain solusi dengan susunan agen saat dijalankan.
+- **How to apply:** Saat menjelaskan atau mengembangkan AI Builder, sebut keduanya sebagai kerangka terpisah; jangan mengklaim formula perumusan sudah diterapkan di aplikasi sebelum kode/UI benar-benar mengikuti keputusan ini.
+
 ## Pemetaan visi → aset existing
 | Pilar visi | Aset hari ini |
 |---|---|
