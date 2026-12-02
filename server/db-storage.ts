@@ -353,6 +353,10 @@ export class DatabaseStorage implements IStorage {
       slug: row.slug,
       description: row.description || "",
       tagline: row.tagline || "",
+      voicePrompt: row.voicePrompt || "",
+      finalRule1: row.finalRule1 || "",
+      finalRule2: row.finalRule2 || "",
+      finalRule3: row.finalRule3 || "",
       coverImage: row.coverImage || "",
       color: row.color || "#6366f1",
       category: row.category || "",
@@ -560,6 +564,10 @@ export class DatabaseStorage implements IStorage {
       slug: data.slug,
       description: data.description || "",
       tagline: data.tagline || "",
+      voicePrompt: data.voicePrompt || "",
+      finalRule1: data.finalRule1 || "",
+      finalRule2: data.finalRule2 || "",
+      finalRule3: data.finalRule3 || "",
       coverImage: data.coverImage || "",
       color: data.color || "#6366f1",
       category: data.category || "",
@@ -579,6 +587,10 @@ export class DatabaseStorage implements IStorage {
     if (data.slug !== undefined) updateData.slug = data.slug;
     if (data.description !== undefined) updateData.description = data.description;
     if (data.tagline !== undefined) updateData.tagline = data.tagline;
+    if (data.voicePrompt !== undefined) updateData.voicePrompt = data.voicePrompt;
+    if (data.finalRule1 !== undefined) updateData.finalRule1 = data.finalRule1;
+    if (data.finalRule2 !== undefined) updateData.finalRule2 = data.finalRule2;
+    if (data.finalRule3 !== undefined) updateData.finalRule3 = data.finalRule3;
     if (data.coverImage !== undefined) updateData.coverImage = data.coverImage;
     if (data.color !== undefined) updateData.color = data.color;
     if (data.category !== undefined) updateData.category = data.category;
@@ -1071,6 +1083,8 @@ export class DatabaseStorage implements IStorage {
       toolboxId: insertAgent.toolboxId ? parseInt(insertAgent.toolboxId) : null,
       bigIdeaId: insertAgent.bigIdeaId ? parseInt(insertAgent.bigIdeaId) : null,
       isOrchestrator: insertAgent.isOrchestrator || false,
+      agentMode: insertAgent.agentMode || "standalone",
+      allowedMiniAppIds: insertAgent.allowedMiniAppIds || [],
       orchestratorRole: insertAgent.isOrchestrator ? "orchestrator" : (insertAgent.orchestratorRole || "standalone"),
       parentAgentId: insertAgent.parentAgentId ? parseInt(insertAgent.parentAgentId) : null,
       agenticMode: insertAgent.agenticMode || false,
@@ -1688,6 +1702,8 @@ export class DatabaseStorage implements IStorage {
       toolboxId: row.toolboxId ? String(row.toolboxId) : "",
       bigIdeaId: row.bigIdeaId ? String(row.bigIdeaId) : "",
       isOrchestrator: row.isOrchestrator || false,
+      agentMode: (row.agentMode || "standalone") as Agent["agentMode"],
+      allowedMiniAppIds: Array.isArray(row.allowedMiniAppIds) ? row.allowedMiniAppIds as number[] : [],
       orchestratorRole: (row.orchestratorRole || "standalone") as Agent["orchestratorRole"],
       parentAgentId: row.parentAgentId ? String(row.parentAgentId) : "",
       agenticMode: row.agenticMode || false,
@@ -3061,6 +3077,48 @@ export class DatabaseStorage implements IStorage {
         },
         createAgent: (agent: InsertAgent) => this.createAgent(agent, tx),
         updateAgent: (id: string, patch: Partial<InsertAgent>) => this.updateAgent(id, patch, tx),
+        createSeries: async (data: InsertSeries, ownerId: string) => {
+          const rows = await tx.insert(series).values({
+            userId: ownerId,
+            name: data.name,
+            slug: data.slug,
+            description: data.description || "",
+            tagline: data.tagline || "",
+            voicePrompt: data.voicePrompt || "",
+            finalRule1: data.finalRule1 || "",
+            finalRule2: data.finalRule2 || "",
+            finalRule3: data.finalRule3 || "",
+            coverImage: data.coverImage || "",
+            color: data.color || "#6366f1",
+            category: data.category || "",
+            tags: data.tags || [],
+            language: data.language || "id",
+            isPublic: false,
+            isFeatured: false,
+            sortOrder: data.sortOrder || 0,
+            isActive: true,
+          }).returning();
+          return rows[0];
+        },
+        createBigIdea: async (data: InsertBigIdea) => {
+          const rows = await tx.insert(bigIdeas).values({
+            name: data.name,
+            type: data.type,
+            description: data.description,
+            goals: data.goals || [],
+            targetAudience: data.targetAudience || "",
+            expectedOutcome: data.expectedOutcome || "",
+            seriesId: data.seriesId ? parseInt(data.seriesId) : null,
+            coreId: data.coreId ? parseInt(data.coreId) : null,
+            sortOrder: data.sortOrder || 0,
+            isActive: true,
+            monthlyPrice: data.monthlyPrice ?? 0,
+            trialEnabled: data.trialEnabled ?? true,
+            trialDays: data.trialDays ?? 7,
+            requireRegistration: data.requireRegistration ?? false,
+          }).returning();
+          return rows[0];
+        },
         createKnowledgeBase: (row: any) => this.createKnowledgeBase(row, tx),
         createMiniApp: (row: any) => this.createMiniApp(row, tx),
         createIntegration: (row: any) => this.createIntegration(row, tx),
@@ -3384,6 +3442,8 @@ export class DatabaseStorage implements IStorage {
     return {
       id: String(row.id),
       agentId: String(row.agentId),
+      bigIdeaId: row.bigIdeaId ? String(row.bigIdeaId) : undefined,
+      toolCategory: (row.toolCategory || "generator") as MiniApp["toolCategory"],
       name: row.name,
       description: row.description || "",
       type: row.type as MiniApp["type"],
@@ -3442,6 +3502,8 @@ export class DatabaseStorage implements IStorage {
   async createMiniApp(miniApp: InsertMiniApp, exec: Executor = db): Promise<MiniApp> {
     const result = await exec.insert(miniApps).values({
       agentId: parseInt(miniApp.agentId),
+      bigIdeaId: miniApp.bigIdeaId ? parseInt(miniApp.bigIdeaId) : null,
+      toolCategory: miniApp.toolCategory || "generator",
       name: miniApp.name,
       description: miniApp.description || "",
       type: miniApp.type,

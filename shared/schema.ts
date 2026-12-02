@@ -38,6 +38,10 @@ export const series = pgTable("series", {
   slug: text("slug").notNull(),
   description: text("description").default(""),
   tagline: text("tagline").default(""),
+  voicePrompt: text("voice_prompt").notNull().default(""),
+  finalRule1: text("final_rule_1").notNull().default(""),
+  finalRule2: text("final_rule_2").notNull().default(""),
+  finalRule3: text("final_rule_3").notNull().default(""),
   coverImage: text("cover_image").default(""),
   color: text("color").default("#6366f1"),
   category: text("category").default(""),
@@ -138,6 +142,8 @@ export const agents = pgTable("agents", {
   toolboxId: integer("toolbox_id"),
   bigIdeaId: integer("big_idea_id"),
   isOrchestrator: boolean("is_orchestrator").default(false),
+  agentMode: text("agent_mode").$type<"standalone" | "suite">().notNull().default("standalone"),
+  allowedMiniAppIds: jsonb("allowed_mini_app_ids").$type<number[]>().notNull().default([]),
   orchestratorRole: text("orchestrator_role").default("standalone"),
   parentAgentId: integer("parent_agent_id"),
   agenticMode: boolean("agentic_mode").default(false),
@@ -780,6 +786,10 @@ export const insertSeriesSchema = z.object({
   slug: z.string().min(1, "Slug is required"),
   description: z.string().optional().default(""),
   tagline: z.string().optional().default(""),
+  voicePrompt: z.string().optional().default(""),
+  finalRule1: z.string().optional().default(""),
+  finalRule2: z.string().optional().default(""),
+  finalRule3: z.string().optional().default(""),
   coverImage: z.string().optional().default(""),
   color: z.string().optional().default("#6366f1"),
   category: z.string().optional().default(""),
@@ -956,6 +966,8 @@ export const insertAgentSchema = z.object({
   bigIdeaId: z.string().optional(),
   // Is this an orchestrator chatbot?
   isOrchestrator: z.boolean().optional().default(false),
+  agentMode: z.enum(["standalone", "suite"]).optional().default("standalone"),
+  allowedMiniAppIds: z.array(z.number().int().positive()).optional().default([]),
   // Role in orchestration
   orchestratorRole: z.enum(["orchestrator", "specialist", "standalone"]).optional().default("standalone"),
   parentAgentId: z.string().optional().default(""),
@@ -1658,6 +1670,8 @@ export type MiniAppType = z.infer<typeof miniAppTypeSchema>;
 export const miniApps = pgTable("mini_apps", {
   id: serial("id").primaryKey(),
   agentId: integer("agent_id").notNull(),
+  bigIdeaId: integer("big_idea_id"),
+  toolCategory: text("tool_category").$type<"generator" | "calculator" | "tracker" | "connector">().notNull().default("generator"),
   name: text("name").notNull(),
   description: text("description").default(""),
   type: text("type").notNull(),
@@ -1684,6 +1698,8 @@ export const miniAppResults = pgTable("mini_app_results", {
 // Mini App Zod schema
 export const insertMiniAppSchema = z.object({
   agentId: z.string(),
+  bigIdeaId: z.string().optional(),
+  toolCategory: z.enum(["generator", "calculator", "tracker", "connector"]).optional(),
   name: z.string().min(1, "Name is required"),
   description: z.string().optional().default(""),
   type: miniAppTypeSchema,

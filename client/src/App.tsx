@@ -418,6 +418,7 @@ const KalkulatorProduktivitasAlat = lazy(() => import("@/pages/kalkulator-produk
 const DocGenerator = lazy(() => import("@/pages/doc-generator"));
 const MultiClawAdmin = lazy(() => import("@/pages/multiclaw-admin"));
 const AiBuilderPage = lazy(() => import("@/pages/ai-builder"));
+const AiBuilderWizardPage = lazy(() => import("@/pages/ai-builder-wizard"));
 const MultiClawDirectory = lazy(() => import("@/pages/multiclaw-directory"));
 const PaketBidangPage = lazy(() => import("@/pages/paket-bidang"));
 const DialogGustaftaPage = lazy(() => import("@/pages/dialog-gustafta"));
@@ -606,6 +607,7 @@ export function Router() {
       }} />
       <Route path="/blueprint-builder" component={BlueprintBuilderPage} />
       <Route path="/ai-builder" component={AiBuilderPage} />
+      <Route path="/ai-builder/wizard" component={AiBuilderWizardPage} />
       <Route path="/sertifikat/:token" component={SharedCertificatePage} />
       <Route path="/organization-builder" component={OrganizationBuilderPage} />
       <Route path="/blueprint-saya" component={BlueprintSayaPage} />

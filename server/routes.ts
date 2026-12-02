@@ -80,6 +80,7 @@ import { isAuthenticated, invalidateUserActiveCache } from "./replit_integration
 import { isAgentQuotaAdmin, withAgentCreationQuota } from "./lib/agent-quota";
 import { registerBlueprintEngineRoutes } from "./blueprint-engine-routes";
 import { registerOrganizationEngineRoutes } from "./organization-engine-routes";
+import { registerAiBuilderWizardRoutes } from "./ai-builder-wizard-routes";
 import {
   authorizeTenderAgentForWizard,
   registerCompanyProfileRoutes,
@@ -1604,6 +1605,9 @@ export async function registerRoutes(
 
   // Organization Engine (Tahap 18–20) → API. Aditif; merancang & mewujudkan tim agen.
   registerOrganizationEngineRoutes(app);
+
+  // AI Builder four-step wizard (additive; reuses existing Series/Big Idea/Agent/Mini App rows).
+  registerAiBuilderWizardRoutes(app);
 
   // Ruang Kelola — pengelolaan legalitas, SBU, SKK, perizinan, tender BUJK.
   await registerRuangKelolaRoutes(app);

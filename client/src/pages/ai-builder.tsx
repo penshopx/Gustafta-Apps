@@ -251,15 +251,15 @@ export default function AiBuilderPage() {
                 <p className="text-sm text-slate-600">Pilih cara pembuatan yang sesuai kebutuhan.</p>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <Link href="/blueprint-builder" className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-sky-200 bg-white p-6 shadow-[0_10px_34px_-28px_rgba(15,23,42,.42)] transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_18px_40px_-28px_rgba(2,132,199,.32)]">
+                <Link href="/ai-builder/wizard" className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-sky-200 bg-white p-6 shadow-[0_10px_34px_-28px_rgba(15,23,42,.42)] transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_18px_40px_-28px_rgba(2,132,199,.32)]">
                   <div className="absolute -right-5 -top-8 h-36 w-36 rounded-full bg-sky-50 transition-transform group-hover:scale-110" />
                   <div className="relative flex items-start justify-between">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#101c2e] text-sky-200"><Plus className="h-5 w-5" /></span>
                     <ArrowUpRight className="h-5 w-5 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-700" />
                   </div>
                   <div className="relative mt-7">
-                    <h3 className="text-lg font-bold tracking-tight">Bangun sistem secara manual</h3>
-                    <p className="mt-1.5 max-w-sm text-sm leading-5 text-slate-600">Blueprint Builder memandu pembuatan sistem AI melalui empat langkah inti.</p>
+                    <h3 className="text-lg font-bold tracking-tight">Rakit sistem dengan Wizard</h3>
+                    <p className="mt-1.5 max-w-sm text-sm leading-5 text-slate-600">Susun Domain, Modul, Agen, dan Mini Apps lewat empat langkah yang terarah.</p>
                   </div>
                 </Link>
 
@@ -275,6 +275,12 @@ export default function AiBuilderPage() {
                   </div>
                 </Link>
               </div>
+              <p className="mt-3 text-sm text-slate-600">
+                Ingin memakai alur Blueprint percakapan?{" "}
+                <Link href="/blueprint-builder" className="font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950">
+                  Buka Blueprint Builder
+                </Link>
+              </p>
             </section>
 
             <section className="mt-12">
