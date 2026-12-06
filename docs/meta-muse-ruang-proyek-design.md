@@ -11,6 +11,8 @@
 
 Karena itu, integrasi langsung saat ini berisiko menambah pemrosesan data privat tanpa memperkuat alur yang benar-benar sudah ada. Muse hanya patut dipertimbangkan lagi jika ada kasus penggunaan dalam proyek yang terbukti memberi nilai tambah dibanding Bedah Dokumen saat ini dan batas data mendapat persetujuan. Rancangan ini tidak melakukan panggilan API atau mengirim data.
 
+Koreksi kompatibilitas skema dan worker Bedah Dokumen tercatat terpisah di `docs/bedah-dokumen-muse-compatible-spec.md`; dokumen itu juga hanya spesifikasi dan tidak menjalankan migrasi atau panggilan provider.
+
 ## Batas produk
 
 Ruang Proyek adalah produk per proyek, berbeda dari Workroom engine:
