@@ -46,6 +46,7 @@ const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const PromotionCheckoutPage = lazy(() => import("@/pages/promotion-checkout"));
 const Produk = lazy(() => import("@/pages/produk"));
 const KatalogProduk = lazy(() => import("@/pages/katalog-produk"));
+const KatalogLayanan = lazy(() => import("@/pages/katalog-layanan"));
 const Subscription = lazy(() => import("@/pages/subscription"));
 const PaymentSuccess = lazy(() => import("@/pages/payment-success"));
 const TerimaKasihPage = lazy(() => import("@/pages/terima-kasih"));
@@ -682,6 +683,7 @@ export function Router() {
       <Route path="/klinik" component={KlinikPage} />
       <Route path="/templates" component={TemplatesPage} />
       <Route path="/store/katalog" component={StorePage} />
+      <Route path="/store/layanan" component={KatalogLayanan} />
       <Route path="/store/access/:token" component={StoreAccess} />
       <Route path="/store" component={StoreFeatured} />
       <Route path="/ai-marketing" component={AiMarketingLanding} />

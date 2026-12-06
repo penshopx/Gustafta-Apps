@@ -10,6 +10,7 @@ import { Link } from "wouter";
 import { SharedHeader } from "@/components/shared-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { usePartnerBranding } from "@/hooks/use-partner-branding";
 import {
   ArrowRight, Bot, BookOpen, Stethoscope, HardDrive, Check, Zap,
   Wrench, Users, ExternalLink, FolderKanban, GraduationCap, Brain,
@@ -232,6 +233,8 @@ const KELOMPOK: Kelompok[] = [
 ];
 
 export default function KatalogProdukPage() {
+  const { partner, isLoading: partnerBrandingLoading } = usePartnerBranding();
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <SharedHeader />
@@ -249,6 +252,18 @@ export default function KatalogProdukPage() {
             Satu halaman untuk melihat seluruh yang bisa Anda beli — dikelompokkan
             sesuai nama fitur yang sudah Anda kenal, jadi Anda tidak kehilangan jejak.
           </p>
+          {!partnerBrandingLoading && !partner?.hidePlatformBranding && (
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button asChild className="gap-2 bg-blue-600 text-white hover:bg-blue-700" data-testid="button-catalog-services">
+                <Link href="/store/layanan">
+                  Jelajahi Katalog Layanan <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10" data-testid="button-catalog-ai-store">
+                <Link href="/store/katalog">Etalase AI Specialist</Link>
+              </Button>
+            </div>
+          )}
         </div>
       </section>
 

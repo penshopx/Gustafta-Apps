@@ -21,6 +21,7 @@ import { useCart } from "@/hooks/use-cart";
 import { CartDrawer } from "@/components/cart-drawer";
 import { useContactNumbers } from "@/lib/contact";
 import { trackStoreSearch } from "@/lib/promotion-attribution";
+import { usePartnerBranding } from "@/hooks/use-partner-branding";
 
 const CATEGORY_LABELS: Record<string, string> = {
   engineering: "Teknik & Engineering",
@@ -134,6 +135,7 @@ const PROFESI_BUNDLES: Record<string, { label: string; emoji: string; desc: stri
 };
 
 export default function Store() {
+  const { partner, isLoading: partnerBrandingLoading } = usePartnerBranding();
   const { toast } = useToast();
   const { addItem, totalItems, openCart } = useCart();
   const contact = useContactNumbers();
@@ -365,6 +367,14 @@ export default function Store() {
             </div>
           </div>
           <div className="flex items-center gap-3 text-sm text-gray-500">
+            {!partnerBrandingLoading && !partner?.hidePlatformBranding && (
+              <>
+                <a href="/store/layanan" className="text-xs text-blue-700 hover:text-blue-900 font-semibold transition-colors" data-testid="link-store-services">
+                  Katalog Layanan
+                </a>
+                <span className="text-gray-300">·</span>
+              </>
+            )}
             <a href="/store" className="flex items-center gap-1.5 text-xs text-violet-600 hover:text-violet-800 font-medium transition-colors" data-testid="link-back-store">
               ← Store Pilihan
             </a>
