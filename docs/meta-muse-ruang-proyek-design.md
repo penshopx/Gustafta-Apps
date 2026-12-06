@@ -68,6 +68,29 @@ Kesimpulan dampak: ide chat yang menjelaskan data proyek yang benar-benar tersim
 
 Jika UI chat proyek dirancang kelak, konteks harus mengikuti proyek yang dibuka pengguna; server mengambil `projectId` dari route lalu memverifikasi kepemilikan. Pengguna memilih file tertentu secara eksplisit. Chat hanya boleh menyatakan fakta yang tersedia, menandai data yang belum dicatat, dan tidak memulai analisis dokumen atau mengirim apa pun ke provider secara diam-diam.
 
+## Audit draf chat dan riwayat per proyek
+
+Draf service `proyekChatService.js`, endpoint `/api/proyek/:id/chat`, dan tabel `proyek_chat_riwayat` belum kompatibel dengan Gustafta. Ini bahan rancangan, bukan kode siap dipasang.
+
+| Bagian draf | Ketidakcocokan/risiko | Koreksi untuk rancangan Gustafta |
+|---|---|---|
+| Tabel `proyek` dengan `nama_proyek`, `progres_fisik`, dan `nilai_kontrak` | Tabel yang dipakai aplikasi adalah `ruang_proyek_projects`, dengan nama field `name`, `contract_value`, `start_date`, `end_date`, `checklist`, `admin_docs`, `cost_items`, dan `linked_file_ids`. Tidak ada `progres_fisik` atau `subklasifikasi_kode` di model proyek saat ini. | Konteks hanya boleh berisi field yang benar-benar tersedia. Jangan mengganti data kosong menjadi progres `0` atau status `"Berjalan"`; nyatakan belum tercatat. |
+| `user_id UUID REFERENCES users(id)` | `ruang_proyek_projects.user_id` bertipe `text`; identitas proyek berasal dari sesi login. Tabel `proyek` yang dirujuk contoh tidak cocok dengan sumber kanonik. | Samakan tipe identitas dengan skema Gustafta dan derive dari sesi, bukan JWT/body buatan layanan baru. |
+| `Pool` terpisah, CommonJS, `authenticateToken`, dan `/api/proyek/:id/...` | Aplikasi memakai Express/TypeScript, pool bersama, `isAuthenticated`, `extractUid`, dan route `/api/ruang-proyek/projects/:id`. | Jika suatu saat disetujui, perluas aplikasi yang ada; jangan membuat backend kedua atau menjalankan service ini terhadap `DATABASE_URL` yang sama. |
+| `ambilRiwayatChat(proyek_id)` dan `resetRiwayatChat` | Query riwayat dan `DELETE` hanya memfilter `proyek_id`. Pemeriksaan kepemilikan sebelumnya bukan alasan untuk menghilangkan filter `user_id` dari query data. | Setiap baca/tulis/hapus riwayat dibatasi bersama oleh pemilik dari sesi dan ID proyek, serta proyek harus dimiliki akun itu. |
+| `ambilRiwayatChatFull` memakai `ORDER BY created_at ASC LIMIT 50` | Ini mengambil 50 pesan tertua, bukan 50 pesan terbaru. Timestamp sama juga tidak memiliki urutan pemecah seri. | Ambil jendela terbaru dengan batas server, lalu tampilkan kronologis memakai urutan stabil (`created_at` dan ID). Validasi nilai limit. |
+| `peran` menerima `system`/`tool`; metadata menampung `tool_calls` | Riwayat yang disimpan bisa menjadi sumber instruksi tak tepercaya atau membawa payload/provider metadata. | Simpan pesan aplikasi yang diizinkan; jangan menerima role `system` dari klien atau memutar ulang tool-call seolah tepercaya. Metadata harus allowlist dan tanpa token, prompt penuh, atau respons provider mentah. |
+| Prompt meminta `bedah_dokumen`, `ambil_dokumen`, dan `lacak_proyek` | Draf endpoint hanya melakukan satu chat completion sederhana; tidak ada tool-calling handler di kode yang diberikan, dan nama-nama alat itu belum ditemukan sebagai implementasi. | Jangan menjanjikan tool yang belum ada. Jika nanti ada, backend memilih tool lewat allowlist dan setiap tool menegakkan izin sendiri; model tidak menentukan pemilik atau cakupan data. |
+| Jawaban contoh menyebut progres 65% | Nilai itu tidak ada pada tabel proyek Gustafta dan tidak didukung alat yang berjalan. | Hapus angka contoh atau tandai sebagai fixture fiktif. Respons nyata hanya boleh menyatakan progres jika ada sumber terverifikasi. |
+| `workroom_log` dan potongan pesan 200 karakter | Tabel log itu tidak cocok dengan skema yang diperiksa; potongan pesan tetap dapat berisi rahasia atau data proyek. | Jangan menambah tabel paralel atau menaruh isi pesan di log. Catat metadata minimum melalui audit yang disetujui. |
+| Seed dengan ID tetap dan curl Bearer JWT | Seed mengasumsikan tabel/user/proyek contoh yang tidak tersedia, tidak aman dijalankan berulang, dan endpoint memakai pola auth berbeda dari aplikasi. | Jangan jalankan. Tes nantinya harus menggunakan fixture sintetis dalam database uji terisolasi dan sesi Gustafta. |
+
+Ada juga ketidaksesuaian pada contoh implementasi: route mengambil `pool` dari service meski tidak diekspor; `ambilRiwayatChatFull` baru muncul pada potongan tambahan dan belum konsisten dengan export awal. Fungsi reset menghapus semua riwayat berdasarkan proyek setelah pemeriksaan terpisah, sehingga harus dibatasi ulang oleh pemilik pada operasi hapus. Reset adalah penghapusan riwayat dan UI nantinya harus menjelaskan cakupan serta meminta konfirmasi.
+
+Seluruh pesan chat proyek dan metadata proyek tetap merupakan data privat bila dikirim ke Muse. System prompt yang meminta model mengabaikan proyek lain bukan kontrol akses; isolasi harus ditegakkan oleh query server, riwayat yang dibatasi pemilik/proyek, dan daftar alat yang diizinkan. Draf ini juga belum memiliki persetujuan pengiriman data atau penanganan kegagalan provider.
+
+Kesimpulan: ide riwayat terpisah per proyek dapat dipakai sebagai kebutuhan produk, tetapi skema, endpoint, prompt, seed, respons contoh, dan tes pada lampiran tidak siap dijalankan. Render, migrasi, serta panggilan Muse/provider tetap ditahan. Spesifikasi Bedah Dokumen yang dipakai sebagai acuan: `docs/bedah-dokumen-muse-compatible-spec.md`.
+
 ## Bedah Dokumen yang sudah berjalan
 
 Ini adalah alur tersendiri, bukan integrasi Muse atau pemrosesan otomatis dari Ruang Proyek:
