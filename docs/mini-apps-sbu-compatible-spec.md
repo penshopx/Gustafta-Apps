@@ -233,6 +233,79 @@ Jangan anggap integrasi chat per agen sebagai identitas akun Gustafta.
   lulus”, 100 chat serentak, roadmap delapan minggu, serta status ✅ pada
   ringkasan bukan hasil pengujian atau komitmen yang telah disetujui.
 
+## Audit Bagian 4 — Strategi Peluncuran
+
+Bagian ini adalah usulan bisnis dan operasional, bukan persetujuan untuk merilis,
+mengeluarkan biaya, menghubungi pengguna, merekrut, atau menjalankan layanan di
+Render.
+
+- **Deployment tetap ditunda.** Fase 0 mensyaratkan Render Web Service,
+  PostgreSQL, worker, domain, dan HTTPS aktif; tetapi pemilik meminta deployment
+  Render dipending. Tidak ada staging, database Render, atau worker baru yang
+  boleh dinyalakan berdasarkan checklist ini. Status setiap item harus
+  diverifikasi ulang sebelum fase apa pun disetujui.
+- **Status fitur belum terbukti.** Tabel fase menulis MultiClaw dan tiga Mini
+  Apps “✅ Aktif”, serta menganggap Brain Proyek, portal, dan SBUClaw siap
+  dipakai. Itu tidak membuktikan versi Mini Apps SBU pada rancangan ini sudah
+  dibuat atau diuji. Kontrak sesi/JWT dan klaim “kode siap deploy” juga tidak
+  cocok dengan arsitektur aplikasi yang ada; gunakan sesi Gustafta dan jangan
+  menyatakan siap rilis dari lampiran.
+- **Gerbang peluncuran harus tetap keputusan manusia.** “Public launch otomatis”
+  setelah ambang metrik terpenuhi tidak dapat menggantikan persetujuan pemilik,
+  kesiapan sumber hukum, keamanan, privasi, dukungan, dan target deployment.
+  Tidak boleh ada publikasi atau perpindahan fase otomatis berdasarkan metrik.
+- **Model monetisasi bertentangan dengan aturan produk.** Usulan freemium
+  permanen, dua Mini Apps gratis, Brain Proyek/Bedah Dokumen Rp50.000 per bulan,
+  serta Enterprise Rp500.000 per perusahaan tidak selaras dengan model
+  Gustafta yang berlaku: tidak ada tier gratis permanen, harga lisensi/setup
+  terpisah dari tier bulanan Starter–Enterprise, dan hak Mini Apps mengikuti
+  tier. White-label juga telah dihapus dari penawaran karena belum siap.
+  Jangan memilih Model A/B/C atau memakai harga/margin pada proyeksi tanpa
+  keputusan pemilik dan pencocokan ke sumber harga resmi aplikasi.
+- **Target dan proyeksi belum punya dasar ukur.** Target pengguna berubah antara
+  2.000, 5.000, dan 10.000; jadwal fase, “6 bulan setelah launch”, dan proyeksi
+  pendapatan/biaya tidak dijelaskan asumsi akuisisi, konversi, harga, retensi,
+  atau kapasitas layanan. Target 100 waitlist dan 50 beta juga tujuan, bukan
+  hasil. Metrik perlu definisi denominator, event, periode, privasi, sumber,
+  ambang keputusan, dan sampel yang layak sebelum dipakai sebagai syarat naik
+  fase.
+- **Angka biaya dan komitmen bukan anggaran.** Belanja iklan Rp3–8 juta,
+  biaya operasi Rp11–15 juta, bug bounty Rp100.000, harga vendor, rekrutmen
+  konsultan/tim, fundraising Rp1–10 miliar, dan target ROI/break-even belum
+  disetujui atau dihitung dari data aktual. Jangan membeli layanan, menjanjikan
+  pembayaran/hadiah, merekrut, menggalang dana, atau mengaktifkan iklan dari
+  proyeksi ini.
+- **Perekrutan beta dan pemasaran perlu izin terpisah.** Daftar kontak jaringan,
+  peserta Bimtek, grup WhatsApp, Zoom, email, Google Form, dan testimoni publik
+  memproses atau membuka data orang lain. Tentukan opt-in, tujuan, retensi,
+  pihak penerima, penghapusan, serta izin publikasi testimoni; jangan menambah
+  peserta ke grup atau memakai ulang data kontak tanpa persetujuan.
+- **Analitik dan dukungan perlu batas data.** Log chat, pertanyaan SBU, field
+  drop-off, dokumen, tiket, error tracking, dan rekaman sesi onboarding dapat
+  memuat data bisnis/pribadi. PostHog, Sentry, LogRocket, Google Form, Loom,
+  Canny, Metabase, dan vendor lain bukan otomatis aman atau disetujui. Tetapkan
+  data yang dilarang dikirim, masking, masa simpan, akses, dan konfigurasi
+  privasi sebelum mengaktifkan alat atau menampilkan dashboard sampel.
+- **Konten, testimoni, dan mitra butuh gerbang manusia.** Klaim regulasi harus
+  memakai sumber resmi yang sudah ditinjau; setiap materi pemasaran tetap
+  memerlukan persetujuan pemilik sebelum terbit. Testimoni tidak boleh
+  dipublikasikan hanya karena terkumpul. LSBU, asosiasi, kampus, media, dan
+  komunitas yang disebut adalah calon pihak, bukan mitra yang telah menyetujui.
+- **Rencana tim dan fitur memperluas scope.** Marketplace tenaga ahli/material,
+  API publik, Claw tambahan, layanan white-label, kalkulator denda, perekrutan
+  sembilan orang, dan fundraising memerlukan roadmap, biaya, keamanan, serta
+  keputusan produk masing-masing; bukan prasyarat atau komitmen dari rancangan
+  Mini Apps SBU.
+- **Dashboard berisi angka contoh, bukan data aktual.** Nilai 2.847 pengguna,
+  MAU, chat, tiket, error, NPS, biaya, MRR, burn rate, dan runway harus diberi
+  label mockup. Jangan menyalin atau menampilkannya sebagai metrik Gustafta.
+- **Ringkasan kesiapan menutup keputusan yang masih terbuka.** Pernyataan
+  “seluruh rangkaian perencanaan selesai”, “dokumentasi siap diserahkan”, dan
+  “tim tidak perlu bertanya ulang” bertentangan dengan spesifikasi yang masih
+  menunggu validasi legal/sumber, keputusan monetisasi, batas data, kesiapan
+  fitur, dan persetujuan deployment. Status “✅” di tabel bukan bukti
+  persetujuan atau penyelesaian.
+
 ## Aturan bersama
 
 - **Asal data harus terlihat.** Bedakan catatan Data Master pribadi dengan
