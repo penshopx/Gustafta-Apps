@@ -50,6 +50,24 @@ Jangan menyamakan izin atau konteks dari satu permukaan dengan permukaan lain. I
 
 Backend mengambil identitas dari sesi login untuk daftar dan operasi proyek, lalu membatasi proyek ke `user_id` tersebut. Saat file ditautkan di `linkedFileIds` atau `adminDocs.fileId`, backend mengecek file berada di Ruang Simpan milik akun yang sama. Daftar file bukan kewenangan luas untuk membaca isi; setiap alur AI mendatang tetap harus memeriksa pemilik, proyek, dan pilihan file pada server saat permintaan dilakukan.
 
+## Audit proposal Brain Proyek
+
+Proposal yang menyebut empat fungsi Muse (bedah kontrak/RAB, lacak progres, pencarian tender personal, dan pengingat) adalah arah produk, bukan kemampuan yang sudah tersedia. Klaim “alat siap” dan langkah deploy pada proposal tidak cocok dengan kode saat ini.
+
+| Klaim proposal | Kondisi yang diperiksa | Implikasi |
+|---|---|---|
+| Analisis kontrak/RAB hingga 1 juta token | Bedah Dokumen Gustafta sudah ada secara terpisah; helper ekstraksi saat ini membatasi teks dan tidak menyediakan konteks satu juta token. Ia belum otomatis terhubung ke file proyek atau Muse. | Jangan menjanjikan kapasitas itu. Bila pengguna memilih file, server harus memverifikasi pemilik dan tautan proyek, lalu memakai hasil yang benar-benar tersedia. |
+| Alat `lacak_proyek` mengembalikan progres fisik | Tidak ditemukan implementasi alat bernama itu. Tabel proyek saat ini menyimpan tanggal, status, checklist, dokumen admin, dan costing; tidak ada kolom `progress_fisik` pada model tersebut. | Jangan tampilkan persentase/progres real-time yang tidak bersumber. Metrik baru perlu definisi dan penyimpanan tersendiri. |
+| `ambil_dokumen` dan `cari_tender` sebagai tool Muse | Tidak ditemukan implementasi tool-call dengan nama tersebut. File hanya dapat ditautkan ke proyek melalui mekanisme Ruang Simpan; hasil analisis Bedah Dokumen berada pada fitur terpisah. | Tidak ada rangkaian panggilan berurutan yang bisa digunakan oleh Muse sekarang. `proyek_id` harus ID proyek yang tervalidasi server, bukan nama seperti “Bandung”. |
+| Pengingat proaktif SKK/proyek | Model proyek memiliki `end_date`, tetapi proposal tidak membuktikan sumber data kedaluwarsa SKK, aturan tenggat, atau jalur notifikasi yang siap dipakai. | Pengingat harus dihitung dari field sumber yang benar dan aturan deterministik; jangan meminta Muse menebak tanggal atau status. |
+| Isi dokumen mentah tidak dikirim; hanya ekstrak/ringkasan | Teks ekstrak, ringkasan, OCR, metadata, dan embedding tetap berasal dari dokumen privat. Sebagian alur Bedah Dokumen yang ada mengirim teks atau gambar ke provider eksternal. | Mengirim ekstrak tetap merupakan pemrosesan data dokumen. Pemberitahuan, persetujuan, provider, dan batas data tetap diperlukan. |
+| Chat memanggil beberapa alat dan menyusun jawaban | Belum ada endpoint Brain Proyek yang mengikat tool-call ke proyek terpilih. Halaman Klinik hanya membuka chat umum tanpa konteks proyek otomatis. | Jangan menyuntikkan data proyek ke chat Klinik atau membangun UX yang seolah dapat menjawab dengan data yang belum tersedia. |
+| Skema/worker sudah siap dan dapat dideploy ke Render | Draf memakai tabel dan worker paralel yang tidak cocok dengan tabel Gustafta. Render tetap ditunda dan DB development terpisah belum menjadi target perubahan yang disetujui. | Jangan jalankan seed/DDL atau deploy worker dari proposal. |
+
+Kesimpulan dampak: ide chat yang menjelaskan data proyek yang benar-benar tersimpan dapat diuji di masa depan, tetapi nilai tambah Muse belum terbukti dibanding UI, generator lokal, dan Bedah Dokumen yang sudah ada. Proposal ini belum menjadi dasar untuk mengaktifkan Muse atau menambah fitur “proaktif”.
+
+Jika UI chat proyek dirancang kelak, konteks harus mengikuti proyek yang dibuka pengguna; server mengambil `projectId` dari route lalu memverifikasi kepemilikan. Pengguna memilih file tertentu secara eksplisit. Chat hanya boleh menyatakan fakta yang tersedia, menandai data yang belum dicatat, dan tidak memulai analisis dokumen atau mengirim apa pun ke provider secara diam-diam.
+
 ## Bedah Dokumen yang sudah berjalan
 
 Ini adalah alur tersendiri, bukan integrasi Muse atau pemrosesan otomatis dari Ruang Proyek:
