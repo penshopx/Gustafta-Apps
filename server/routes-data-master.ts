@@ -3,6 +3,12 @@ import { db } from "./db";
 import { bujkData, materialPrices, insertBujkDataSchema, insertMaterialPriceSchema } from "@shared/schema";
 import { eq, and, desc, ilike, or } from "drizzle-orm";
 import { isAuthenticated } from "./replit_integrations/auth";
+import {
+  buildSbuDataMasterContext,
+  buildSbuDataMasterUnavailableContext,
+  isSbuStatusQuestion,
+  parseBujkDataUpdate,
+} from "./lib/data-master-sbu";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // buildDataMasterContext — called by the OpenClaw orchestrator to inject real
@@ -183,6 +189,7 @@ export async function buildDataMasterContext(userId: string, userMessage: string
     const parts: string[] = [];
 
     // ── 1. BUJK Data internal ──────────────────────────────────────────────
+    const wantsSbuStatus = isSbuStatusQuestion(userMessage);
     const hasBujkKeyword = BUJK_KEYWORDS.test(userMessage);
     const bujkRows = await db
       .select()
@@ -190,6 +197,10 @@ export async function buildDataMasterContext(userId: string, userMessage: string
       .where(eq(bujkData.userId, userId))
       .orderBy(desc(bujkData.updatedAt))
       .limit(hasBujkKeyword ? 10 : 5);
+
+    if (wantsSbuStatus) {
+      return buildSbuDataMasterContext(bujkRows);
+    }
 
     const internalNibs = new Set(bujkRows.map(r => r.nib).filter(Boolean));
 
@@ -249,6 +260,9 @@ export async function buildDataMasterContext(userId: string, userMessage: string
     return `\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n${header}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n${parts.join("\n\n")}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
   } catch (err) {
     console.warn("[DataMaster] buildDataMasterContext error:", err);
+    if (isSbuStatusQuestion(userMessage)) {
+      return buildSbuDataMasterUnavailableContext();
+    }
     return "";
   }
 }
@@ -289,7 +303,15 @@ export function registerDataMasterRoutes(app: Express) {
   app.post("/api/data-master/bujk", isAuthenticated, async (req: any, res: any) => {
     try {
       const userId = req.user?.claims?.sub;
-      const parsed = insertBujkDataSchema.safeParse({ ...req.body, userId });
+      const requestedStatus =
+        typeof req.body?.statusSbu === "string" && req.body.statusSbu.trim()
+          ? req.body.statusSbu.trim()
+          : "belum_ada";
+      const parsed = insertBujkDataSchema.safeParse({
+        ...req.body,
+        userId,
+        statusSbu: requestedStatus,
+      });
       if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
       const [row] = await db.insert(bujkData).values(parsed.data).returning();
       res.json(row);
@@ -302,8 +324,13 @@ export function registerDataMasterRoutes(app: Express) {
     try {
       const userId = req.user?.claims?.sub;
       const id = parseInt(req.params.id);
+      const sanitized = parseBujkDataUpdate(req.body);
+      if (!sanitized.success) return res.status(400).json({ error: sanitized.error });
+      if (Object.keys(sanitized.updates).length === 0) {
+        return res.status(400).json({ error: "Tidak ada perubahan BUJK yang valid." });
+      }
       const [row] = await db.update(bujkData)
-        .set({ ...req.body, updatedAt: new Date() })
+        .set({ ...sanitized.updates, updatedAt: new Date() })
         .where(and(eq(bujkData.id, id), eq(bujkData.userId, userId)))
         .returning();
       if (!row) return res.status(404).json({ error: "Not found" });

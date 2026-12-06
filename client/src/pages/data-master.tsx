@@ -33,6 +33,13 @@ function formatRupiah(n: number) {
   return "Rp " + n.toLocaleString("id-ID");
 }
 
+function formatStoredDate(value: Date | string | null | undefined) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return date.toLocaleDateString("id-ID", { dateStyle: "medium" });
+}
+
 // ─────────────────────────────────────────────────────────────────
 // TAB 1 — DATA BUJK BINAAN
 // ─────────────────────────────────────────────────────────────────
@@ -107,7 +114,7 @@ function BujkTab() {
       namaPerusahaan: "", nib: "", npwp: "", alamat: "", kabKota: "",
       provinsi: "", picNama: "", picPhone: "", picEmail: "",
       kualifikasi: "", subklasifikasi: "", nomorSbu: "",
-      statusSbu: "aktif", masaBerlakuSbu: "", catatan: ""
+      statusSbu: "belum_ada", masaBerlakuSbu: "", catatan: ""
     });
     setDialogOpen(true);
   }
@@ -127,6 +134,9 @@ function BujkTab() {
 
   return (
     <div className="space-y-4">
+      <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+        Status SBU di sini adalah catatan Data Master akun ini, bukan pemeriksaan langsung dari Portal SBU, SIJK, OSS, atau LPJK. Perbarui catatan setelah mengecek sumber resmi.
+      </div>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -175,6 +185,11 @@ function BujkTab() {
                       {r.picNama && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{r.picNama}{r.picPhone ? ` · ${r.picPhone}` : ""}</span>}
                     </div>
                     {r.subklasifikasi && <p className="text-xs text-muted-foreground mt-1">Subklas: {r.subklasifikasi}</p>}
+                    {formatStoredDate(r.updatedAt) && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Catatan diperbarui {formatStoredDate(r.updatedAt)}
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openEdit(r)} data-testid={`button-edit-bujk-${r.id}`}>
@@ -225,7 +240,7 @@ function BujkTab() {
             </div>
             <div>
               <label className="text-sm font-medium">Status SBU</label>
-              <Select value={form.statusSbu || "aktif"} onValueChange={v => setForm((f: any) => ({ ...f, statusSbu: v }))}>
+              <Select value={form.statusSbu || "belum_ada"} onValueChange={v => setForm((f: any) => ({ ...f, statusSbu: v }))}>
                 <SelectTrigger data-testid="select-status-sbu"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="aktif">Aktif</SelectItem>
@@ -534,7 +549,7 @@ function OssTab() {
       kualifikasi: "",
       subklasifikasi: "",
       nomorSbu: "",
-      statusSbu: status || "aktif",
+      statusSbu: status || "belum_ada",
       masaBerlakuSbu: "",
       catatan: `Auto-import dari OSS/LPJK lookup`,
     });
