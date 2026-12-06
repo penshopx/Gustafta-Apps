@@ -62,6 +62,44 @@ Master.
    Klaim auto-prefill dari alat publik ke formulir pengajuan juga belum terbukti
    tersedia dan tidak boleh diasumsikan.
 
+## Audit spesifikasi API Mini Apps
+
+Dokumen endpoint yang dilampirkan adalah usulan kontrak, bukan bukti bahwa host,
+route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
+
+- `https://api.gustafta.my.id/v1/mini-apps` belum diverifikasi sebagai host API
+  aktif. Jangan menautkan frontend atau menjanjikan URL ini; gunakan pola route
+  same-origin Gustafta yang telah diverifikasi ketika implementasi disetujui.
+- Contoh JWT Bearer terpisah tidak cocok dengan sesi autentikasi Gustafta.
+  Endpoint personal harus memakai middleware sesi dan mengambil identitas dari
+  sesi server, bukan menerima token atau `user_id` yang dikirim klien.
+- Kontrak export bertentangan dengan keputusan tidak menyimpan input kalkulator:
+  `result_id` berumur 24 jam membutuhkan penyimpanan, dan endpoint tanpa login
+  dapat membocorkan data melalui ID yang ditebak, dicatat, atau dibagikan.
+  Export tidak termasuk versi awal. Jika kelak disetujui, tetapkan kepemilikan
+  sesi/akun atau token unduhan bertanda tangan dan berumur pendek, serta jangan
+  memasukkan hasil personal ke cache publik.
+- Batas 30 request per IP dan 100 per pengguna adalah target yang belum
+  diimplementasikan. Jika kelak diterapkan pada lebih dari satu proses,
+  penghitung harus memakai penyimpanan bersama; jangan mengandalkan `Map`
+  lokal atau menganggap Redis tersedia.
+- Respons `MODEL_UNAVAILABLE` dan tes Muse timeout bertentangan dengan rancangan
+  deterministik tanpa Muse. Kegagalan membaca katalog atau Data Master harus
+  dilaporkan sebagai kegagalan sumber yang jelas, bukan respons model atau
+  fallback mentah yang tampak seperti hasil sukses.
+- Cache checklist satu jam harus mengikuti versi dan tanggal berlaku katalog
+  agar perubahan persyaratan tidak menyajikan data lama. Redis bukan dependensi
+  yang telah dikonfirmasi; caching bukan syarat versi awal.
+- `result_id`, request ID, header rate limit, dan format amplop `status/data`
+  adalah bagian usulan. Selaraskan dengan pola API Gustafta saat implementasi;
+  jangan menambahkan kontrak publik kedua tanpa kebutuhan dan persetujuan.
+- Uji keamanan yang menyebut sanitasi XSS sebaiknya memastikan validasi input
+  dan encoding saat output, bukan mengubah data masukan secara membabi buta.
+  Pengujian akses harus membuktikan isolasi akun memakai sesi Gustafta yang
+  sebenarnya. Jangan mencatat token, data perusahaan, atau isi input sensitif.
+- Estimasi sepuluh hari kerja adalah perkiraan penulis lampiran, bukan komitmen
+  jadwal atau bukti kesiapan implementasi.
+
 ## Aturan bersama
 
 - **Asal data harus terlihat.** Bedakan catatan Data Master pribadi dengan
