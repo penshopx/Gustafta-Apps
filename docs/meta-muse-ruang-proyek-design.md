@@ -6,9 +6,10 @@
 
 - Tab **Konsultasi AI** hanya membuka Klinik Konsultasi umum. Tab itu tidak mengirim ID proyek, data proyek, daftar dokumen, atau riwayat konsultasi.
 - **Generator Dokumen** mengisi templat lokal di browser dari beberapa field proyek; tidak memanggil model AI.
+- **Bedah Dokumen sudah tersedia sebagai produk terpisah** dan memakai provider AI Gustafta yang ada, bukan Muse. Fitur itu belum terikat otomatis ke proyek atau file proyek.
 - Route Ruang Proyek yang ditemukan menangani CRUD proyek dan etalase, bukan analisis Muse.
 
-Karena itu, integrasi langsung saat ini berisiko menambah pemrosesan data privat tanpa memperkuat alur yang benar-benar sudah ada. Muse hanya patut dipertimbangkan lagi jika ada kasus penggunaan dalam proyek yang terbukti memberi nilai tambah dan batas data mendapat persetujuan. Rancangan ini tidak melakukan panggilan API atau mengirim data.
+Karena itu, integrasi langsung saat ini berisiko menambah pemrosesan data privat tanpa memperkuat alur yang benar-benar sudah ada. Muse hanya patut dipertimbangkan lagi jika ada kasus penggunaan dalam proyek yang terbukti memberi nilai tambah dibanding Bedah Dokumen saat ini dan batas data mendapat persetujuan. Rancangan ini tidak melakukan panggilan API atau mengirim data.
 
 ## Batas produk
 
@@ -40,9 +41,24 @@ Jangan menyamakan izin atau konteks dari satu permukaan dengan permukaan lain. I
 | Arsip | File Ruang Simpan ditautkan melalui ID file | Tidak ada endpoint analisis proyek yang membaca isi file untuk Muse |
 | Generator | Templat lokal menggunakan data proyek dan isian pengguna; hasil dibuat di browser | Bukan generator berbasis model |
 | Konsultasi | Tombol membawa pengguna ke `/klinik-konsultasi` | ID proyek, data proyek, file, dan percakapan tidak diteruskan otomatis |
+| Bedah Dokumen terpisah | Upload/import, ekstraksi, ringkasan, chat dokumen, dan catatan regulasi sudah tersedia | Bukan Muse; tidak otomatis berjalan saat file ditautkan ke proyek |
 | Etalase publik | Proyek tampil bila pemilik mengaktifkan etalase; nilai kontrak dan nama klien memerlukan pilihan tambahan | Pilihan menampilkan data di etalase bukan persetujuan untuk mengirimnya ke Muse |
 
 Backend mengambil identitas dari sesi login untuk daftar dan operasi proyek, lalu membatasi proyek ke `user_id` tersebut. Saat file ditautkan di `linkedFileIds` atau `adminDocs.fileId`, backend mengecek file berada di Ruang Simpan milik akun yang sama. Daftar file bukan kewenangan luas untuk membaca isi; setiap alur AI mendatang tetap harus memeriksa pemilik, proyek, dan pilihan file pada server saat permintaan dilakukan.
+
+## Bedah Dokumen yang sudah berjalan
+
+Ini adalah alur tersendiri, bukan integrasi Muse atau pemrosesan otomatis dari Ruang Proyek:
+
+1. Upload langsung menyimpan file di direktori `uploads`, mengekstrak PDF/TXT secara lokal, lalu menjalankan analisis latar belakang. Untuk gambar dan PDF scan, gambar asli atau halaman hasil render dikirim ke GPT-4o Vision. Teks yang diekstrak (hingga 12.000 karakter untuk ringkasan) dikirim ke model analisis.
+2. Provider utama memakai klien OpenAI-compatible Gustafta (Replit AI Integration proxy bila tersedia, jika tidak memakai `OPENAI_API_KEY`). Jika analisis gagal, prompt yang sama dicoba ke DeepSeek, NVIDIA, lalu OpenRouter. Chat dokumen memakai provider utama dan OpenRouter sebagai fallback; catatan regulasi memakai provider utama, OpenRouter, lalu DeepSeek.
+3. **Ambil dari Ruang Simpan** memeriksa kepemilikan file dan mengambil teks/chunks atau mengekstrak lokal. Route ini tidak membuat ringkasan AI: ia menandai baris selesai dengan teks placeholder. Chat berikutnya mengirim hingga 28.000 karakter ekstrak ke model. Pesan UI saat ini menyebut “sedang dianalisis AI”, sehingga status yang terlihat tidak cocok dengan pekerjaan route tersebut.
+4. Database menyimpan ekstrak dokumen, ringkasan, checklist, percakapan, dan catatan regulasi. API detail mengembalikan seluruh baris (`SELECT *`), termasuk teks ekstrak; UI yang diperiksa memakai riwayat chat tetapi tidak memakai teks ekstrak dari respons detail.
+5. Analisis latar belakang dijalankan sebagai pekerjaan fire-and-forget di proses server, bukan antrean kerja yang dapat dipulihkan. Baris analisis dan kuota memang tersimpan, tetapi proses restart dapat meninggalkan status `analyzing`.
+6. Tombol hapus hanya menghapus baris `document_analyses`. Untuk upload langsung, file fisik di `uploads` tidak dihapus oleh route tersebut. File asal Ruang Simpan memang harus tetap dipertahankan ketika hanya analisisnya dihapus.
+7. Jalur re-ekstraksi mencari file di `uploads/bedah-dokumen`, sedangkan upload umum menyimpannya di `uploads`. Berdasarkan konfigurasi yang diperiksa, file upload langsung tidak berada di lokasi yang dicari jalur re-ekstraksi.
+
+Pada layar upload yang diperiksa, pengguna diberi tahu bahwa AI akan menganalisis dokumen, tetapi tidak diberi tahu provider mana yang dapat menerima gambar/teks atau bahwa fallback dapat mengirim prompt yang sama ke provider lain. Ini adalah temuan kode/UI, bukan penilaian kepatuhan hukum. Catatan regulasi juga meminta model selalu mutakhir, tetapi route tersebut tidak menambahkan sumber regulasi terverifikasi ke prompt.
 
 ## Alur yang direkomendasikan saat ini
 
@@ -79,7 +95,7 @@ Menghilangkan nama klien tidak otomatis membuat isi proyek anonim. Ringkasan fil
 |---|---|
 | Contoh publik/sintetis yang tidak berasal dari akun atau dokumen nyata | Boleh menjadi fixture offline/mock; tidak ada API nyata |
 | Data proyek pengguna, costing, checklist, atau percakapan | Tidak dikirim |
-| File Ruang Simpan dan semua turunannya | Tidak dikirim |
+| File Ruang Simpan dan semua turunannya | Tidak dikirim ke Muse pada rancangan ini; Bedah Dokumen saat ini memiliki jalur provider terpisah yang perlu ditinjau sendiri |
 | Field etalase yang memang dipublikasikan pemilik | Tetap hanya untuk etalase; bukan izin pemrosesan oleh model |
 | Secret, token sesi, URL file, atau kredensial penyimpanan | Tidak pernah masuk ke prompt, browser output, atau log provider |
 
