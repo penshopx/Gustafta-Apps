@@ -219,6 +219,44 @@ dipilih, menggunakan katalog referensi yang memiliki sumber dan versi.
   katalog atau route yang aktif. Jangan mengirim parameter atau link seolah
   alurnya sudah tersedia.
 
+### Audit implementasi lengkap yang dilampirkan
+
+- Contoh router memakai CommonJS, Express 4, `pg.Pool`, Joi, dan `server.js`
+  terpisah. Gustafta memakai Express 5, TypeScript, Drizzle, dan registrasi
+  route aplikasi yang ada. Jangan menyalin setup server atau membuka koneksi DB
+  kedua; bila disetujui kelak, sesuaikan dengan pola aplikasi yang berjalan.
+- Query memang memakai parameter SQL, tetapi tetap hanya memfilter
+  `jenis_permohonan` dan `kualifikasi`; `subklasifikasi` tidak memengaruhi
+  hasil. Tabel dan kolom katalog juga belum terverifikasi di aplikasi.
+- Hasil kosong diberi arti “kombinasi tidak ada”. Itu tidak membedakan kombinasi
+  yang memang tidak berlaku dari katalog kosong, belum tersedia, atau gagal
+  disiapkan. Jangan menyatakan kombinasi tidak valid tanpa sumber katalog yang
+  diketahui siap dan berlaku.
+- `wajib: true`, format `PDF`, ukuran maksimal 10/20 MB, dan catatan audit
+  dibentuk dari nilai hardcode, bukan metadata per dokumen yang terverifikasi.
+  Jangan menampilkannya sebagai persyaratan resmi atau aturan unggah Gustafta.
+- Handler mencatat seluruh `req.body` ke log. Batasi log ke ID permintaan,
+  hasil, dan durasi; jangan simpan input pengguna mentah atau rincian yang dapat
+  memuat data sensitif.
+- Frontend membangun `innerHTML` dari nama kategori, nama dokumen, dan catatan
+  respons API. Nilai tersebut harus diperlakukan sebagai teks tak tepercaya;
+  gunakan rendering teks aman agar konten katalog tidak menjadi XSS.
+- Checkbox hanya berada di browser dan tidak terhubung ke berkas Ruang Simpan,
+  status unggah, ataupun penyimpanan checklist. Label aksesibel dan ID checkbox
+  juga belum dijamin unik. Jika dipertahankan, jelaskan sebagai catatan lokal
+  pengguna—bukan bukti dokumen ditemukan atau sudah memenuhi syarat.
+- `result_id` hanya potongan delapan karakter dari UUID permintaan dan tidak
+  disimpan. Route export selalu mengembalikan `501`; tombol UI juga dinonaktifkan.
+  Hapus klaim export/ID hasil dari versi awal, dan jangan memperlakukan ID
+  tersebut sebagai token akses.
+- Klaim “wajib”, sumber “Permen PU 6/2025”, 11 dokumen, lima kategori, dan
+  proses “30 detik” belum didukung katalog bersumber/berversi atau pengukuran.
+  Contoh cURL/browser yang mengharapkan data tersebut adalah skenario ilustratif,
+  bukan hasil pengujian aplikasi.
+- Klaim “siap deploy ke Render” bertentangan dengan keputusan pemilik bahwa
+  deploy Render masih ditunda. Lampiran tidak memberi izin untuk mengubah target
+  hosting atau melakukan deployment.
+
 ## Mini App 3 — Pengingat masa berlaku SBU
 
 ### Tujuan
