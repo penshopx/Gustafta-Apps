@@ -102,11 +102,11 @@ route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
 
 ## Audit wireframe visual Mini Apps
 
-- Palet pada wireframe menetapkan teks putih di atas oranye `#F97316` dan
-  `#EA580C`, tetapi kontrasnya masing-masing hanya 2,80:1 dan 3,56:1. Hint
-  `#9CA3AF` di atas putih hanya 2,54:1. Nilai ini tidak memenuhi target 4,5:1
-  yang ditulis wireframe sendiri. Jangan gunakan pasangan tersebut untuk teks
-  biasa; pilih kombinasi foreground/background yang lulus pemeriksaan kontras.
+- Palet revisi menukar fungsi oranye: tombol utama `#EA580C` dengan teks putih
+  berkontras 3,56:1 dan hover `#F97316` berkontras 2,80:1; keduanya masih di
+  bawah target 4,5:1 untuk teks biasa. Hint baru `#6B7280` di atas putih
+  berkontras 4,83:1 dan memenuhi target tersebut. Verifikasi seluruh pasangan
+  teks, badge, tombol, dan status sebelum implementasi.
 - Oranye sebagai warna dominan juga berbeda dari arah visual yang diinginkan
   untuk halaman pengguna: dasar gelap/hitam dengan biru muda berkontras tinggi.
   Jangan mengunci palet ini sebagai design system seluruh Gustafta; review
@@ -115,16 +115,32 @@ route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
   klaim “memenuhi/tidak memenuhi”, dan tautan unduhan PDF. Itu data ilustrasi,
   bukan keluaran yang boleh ditampilkan sebelum aturan resmi diverifikasi;
   PDF juga belum termasuk versi awal.
+- Revisi form menambah nilai proyek, tenaga terampil, serta pengalaman sebagai
+  input wajib, tetapi aturan di lampiran tidak menggunakan semuanya secara
+  konsisten. Jangan menyatakan semua input sebagai syarat atau menghitung
+  rekomendasi/“bisa naik ke” sampai setiap field dan batasnya punya sumber resmi
+  yang telah ditinjau. Pesan bahwa informasi berdasarkan Permen PU 6/2025 juga
+  tidak boleh dipakai sebelum rujukan pasal dan keberlakuannya diverifikasi.
 - Wireframe checklist menampilkan kesiapan 45%, 5 dari 11 berkas “sudah siap”,
   serta daftar berkas seolah ditemukan. Checkbox lokal tidak memeriksa Ruang
   Simpan. Jangan menampilkan persentase, status berkas, atau jumlah dokumen
-  seolah bersumber dari akun/katalog nyata.
+  seolah bersumber dari akun/katalog nyata. Revisi menyebut checklist “sudah
+  diimplementasikan”, tetapi lampiran bukan bukti implementasi; status, format
+  PDF, batas 20 MB, dan kelengkapan tetap perlu ditentukan dari sumber dan
+  perilaku aplikasi yang benar-benar tersedia.
 - Wireframe simulator menampilkan status “bisa diajukan/mendesak/habis”, angka
   ambang 60/30/0 hari, rencana H-30/H-20/H-10, dan reminder H-30/H-14/H-7.
   Klaim bahwa pengguna tidak bisa ikut tender, harus mengajukan baru, atau
   kontrak berjalan akan bermasalah juga belum didukung sumber yang disetujui.
   Gunakan hanya tanggal Data Master sebagai catatan, tanpa status hukum,
   persentase kesiapan, tenggat, atau rekomendasi pengajuan.
+- Revisi menambah tanggal terbit, “sisa hari”, progress waktu/kelengkapan,
+  dokumen yang dianggap ada atau kurang, pengalaman terverifikasi, dan tombol
+  “Tandai Selesai”. Semua memerlukan sumber per akun dan aturan penyimpanan
+  yang belum ditetapkan. “SBU habis berarti wajib ajukan baru” dan klaim proses
+  15 hari kerja adalah klaim hukum/proses yang perlu sumber resmi; jangan
+  tampilkan sebagai petunjuk pasti. Kartu tindakan tidak boleh mengubah data
+  tanpa desain izin, persistensi, dan audit yang disetujui.
 - Reminder email/WhatsApp memerlukan persetujuan penerima, aturan berhenti,
   sumber tanggal yang sah, serta integrasi pengiriman yang disetujui. Ini bukan
   bagian dari wireframe versi awal dan tidak boleh dijadwalkan atau dikirim.
@@ -135,6 +151,16 @@ route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
   ringkasan, poin kritis, tanggal, dan tenggat tidak boleh dianggap data nyata.
 - Wireframe responsif/mobile tidak menjadi pekerjaan implementasi sekarang:
   prioritas proyek tetap desktop/web dan pekerjaan mobile masih ditunda.
+- Revisi memperluas rancangan menjadi sistem design lintas semua Mini Apps,
+  header/footer portal, notifikasi sukses, animasi, aset, dan template Canva
+  untuk pipeline marketing. Itu cakupan produk/desain yang lebih luas dari tiga
+  Mini Apps SBU; klaim lintas-platform dan materi marketing harus dipisahkan
+  serta disetujui, bukan ikut dianggap siap dari wireframe ini. Contoh notifikasi
+  “Pendaftaran berhasil” dengan nomor BIMTEK tidak cocok dengan alat SBU.
+- Gerakan shake, lift, dan shimmer perlu menghormati preferensi
+  `prefers-reduced-motion`; fokus keyboard dan label/status form juga belum
+  dispesifikasikan lengkap. Daftar Definition of Done dan tabel “✅ Lengkap”
+  adalah klaim penulis, bukan bukti aset, implementasi, atau verifikasi selesai.
 
 ## Aturan bersama
 
