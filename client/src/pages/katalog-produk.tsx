@@ -46,15 +46,14 @@ const KELOMPOK: Kelompok[] = [
     icon: Bot,
     warna: "text-violet-600 dark:text-violet-400",
     bg: "bg-violet-600",
-    ringkas: "Asisten AI siap pakai untuk puluhan bidang — SBU, SKK, tender, hukum, keuangan, dan lainnya. Tersedia dua bentuk sesuai kebutuhan Anda:",
+    ringkas: "Asisten AI siap pakai untuk berbagai bidang — SBU, SKK, tender, hukum, keuangan, dan lainnya. Tersedia dalam dua bentuk sesuai kebutuhan Anda:",
     jenis: [
-      "AI Spesialis — 1 agen ahli untuk 1 bidang spesifik, tanpa orchestrator. Cocok bila Anda butuh chatbot yang fokus, bukan gabungan.",
-      "AI Claw — tim AI Spesialis yang bekerja dalam satu komando orchestrator, untuk pekerjaan multi-bidang yang kompleks.",
+      "AI Spesialis — satu asisten AI untuk bidang tertentu, cocok untuk kebutuhan yang fokus.",
+      "AI Claw — beberapa AI Spesialis yang dikoordinasikan untuk pekerjaan multi-bidang.",
     ],
     hargaMulai: "Lihat harga per produk di etalase",
     href: "/store",
     cta: "Buka Etalase Produk AI",
-    badge: "Terlengkap",
   },
   {
     slug: "ebook",
@@ -74,11 +73,11 @@ const KELOMPOK: Kelompok[] = [
     icon: Stethoscope,
     warna: "text-blue-600 dark:text-blue-400",
     bg: "bg-blue-600",
-    ringkas: "Bukan sekadar tanya-jawab: masalah Anda dipetakan lewat dialog & formulir, dokumen Anda diunggah dan dibedah, lalu dirakitkan AI Claw khusus yang bekerja untuk kasus Anda di workroom.",
+    ringkas: "Sesi konsultasi dan layanan dokumen untuk kebutuhan konstruksi. Pilih jenis layanan atau paket yang tersedia; rincian cakupan dan langkah berikutnya dijelaskan di halaman Klinik.",
     jenis: [
-      "Sesi konsultasi terarah + rangkuman & action plan",
-      "Pembuatan dokumen (dasar / teknis / kompleks)",
-      "Paket tuntas: Tender, SBU & SKK, Legal, Proyek, Perizinan, ISO",
+      "Sesi konsultasi sesuai cakupan layanan",
+      "Layanan dokumen sesuai paket yang dipilih",
+      "Pilihan layanan terkait tender, SBU/SKK, legalitas, proyek, dan perizinan",
     ],
     hargaMulai: `Mulai ${KLINIK_DOKUMEN[0].price}`,
     href: "/klinik-konsultasi",
@@ -122,7 +121,7 @@ const KELOMPOK: Kelompok[] = [
     icon: FileSearch,
     warna: "text-cyan-700 dark:text-cyan-400",
     bg: "bg-cyan-600",
-    ringkas: "Analisis mendalam dokumen proyek Anda oleh AI — temukan risiko, klausul jebakan, dan peluang sebelum tanda tangan atau memasukkan penawaran.",
+    ringkas: "AI membantu mengekstrak dan merangkum dokumen konstruksi serta menandai poin yang perlu ditinjau. Hasilnya perlu diverifikasi dan bukan pengganti nasihat hukum atau teknis yang mengikat.",
     jenis: [
       "Bedah dokumen kontrak & addendum",
       "Bedah RKS / SDP / dokumen tender",
@@ -135,18 +134,18 @@ const KELOMPOK: Kelompok[] = [
   },
   {
     slug: "bimtek-skk",
-    nama: "Bimtek SKK",
+    nama: "Persiapan Uji Kompetensi SKK",
     icon: GraduationCap,
     warna: "text-rose-600 dark:text-rose-400",
     bg: "bg-rose-600",
-    ringkas: "Produk mentoring persiapan Uji Kompetensi SKK Konstruksi — bimbingan terarah sampai siap uji, termasuk penyiapan portofolio.",
+    ringkas: "Jalur untuk menilai kesiapan dan berlatih menghadapi Uji Kompetensi SKK. Halaman ini bukan pendaftaran batch pelatihan.",
     jenis: [
-      "Mentoring persiapan Uji Kompetensi SKK",
-      "Penyusunan portofolio uji",
+      "Eksplorasi kesiapan dan rencana belajar",
+      "Pembelajaran serta simulasi ujian",
     ],
-    hargaMulai: "Lihat paket di halaman Bimtek SKK",
+    hargaMulai: "Lihat informasi jalur persiapan",
     href: "/klinik-uji-kompetensi",
-    cta: "Lihat Paket Bimtek SKK",
+    cta: "Jelajahi Persiapan SKK",
   },
   {
     slug: "pkb-pub",
@@ -169,7 +168,7 @@ const KELOMPOK: Kelompok[] = [
     icon: HardDrive,
     warna: "text-indigo-600 dark:text-indigo-400",
     bg: "bg-indigo-600",
-    ringkas: "Sewa lemari arsip digital yang bisa diajak bicara — dokumen perusahaan tersimpan aman, terbaca AI, dan siap jadi bahan di semua fitur Gustafta.",
+    ringkas: "Simpan dan kelola dokumen perusahaan, lalu gunakan pada fitur Gustafta yang mendukung sesuai izin dan akses akun. Fitur AI hanya memakai dokumen yang tersedia untuk fitur tersebut.",
     hargaMulai: ruangSimpanBerbayar ? `Mulai ${ruangSimpanBerbayar.perMonth}` : "Lihat paket",
     href: "/ruang-simpan",
     cta: "Lihat Paket Ruang Simpan",
@@ -202,7 +201,7 @@ const KELOMPOK: Kelompok[] = [
     icon: Zap,
     warna: "text-violet-700 dark:text-violet-300",
     bg: "bg-violet-700",
-    ringkas: "50+ aplikasi kerja praktis — kalkulator RAB, checklist tender, generator dokumen, tracker proyek — dibuatkan otomatis oleh AI untuk tiap asisten Anda.",
+    ringkas: "Alat kerja seperti checklist, kalkulator, generator dokumen, dan pelacak proyek. Jenis serta ketersediaannya bergantung pada paket dan konfigurasi; sebagian memakai AI, sebagian menggunakan aturan atau template.",
     hargaMulai: "Termasuk dalam paket berlangganan",
     href: "/mini-apps",
     cta: "Lihat Mini Apps",
@@ -285,7 +284,7 @@ export default function KatalogProdukPage() {
                 Rakit AI Anda Sendiri
               </h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Mulai dari template sistem atau rakit chatbot sendiri, lalu atur prompt, knowledge base, persona, model, dan agen pendukung.
+                Mulai dari template sistem atau rakit asisten AI sendiri, lalu atur instruksi, basis pengetahuan, persona, model, dan agen pendukung.
               </p>
             </div>
           </div>
