@@ -166,6 +166,30 @@ pengguna untuk memperpanjang SBU.
 - Tidak menampilkan status “Bisa diajukan”, “Mendesak”, atau “Terlambat” dan
   tidak memberi syarat pengalaman/dokumen tanpa sumber yang disetujui.
 
+### Audit endpoint yang dikirim
+
+Endpoint `POST /api/mini-apps/simulator-perpanjangan` pada lampiran belum dapat
+dipakai sebagai rancangan siap implementasi:
+
+- `authenticateToken` dan JWT tersendiri tidak mengikuti autentikasi sesi
+  Gustafta yang sudah ada. Identitas harus berasal dari middleware sesi
+  terverifikasi.
+- `cek_masa_berlaku_sbu_backend` tidak ditemukan. Baca `bujk_data` sesuai
+  pemilik; jangan menganggap alat itu sudah tersedia.
+- Operasi `hasilCekMasa.tanggal_habis - 30 * ...` tidak aman bila
+  `tanggal_habis` berupa string tanggal, dan dapat menghasilkan `NaN`.
+  Validasi tanggal lebih dulu dan lakukan aritmetika kalender secara konsisten.
+- Syarat pengalaman, daftar dokumen, klasifikasi “Memenuhi”, dan status
+  perpanjangan berasal dari field/aturan yang belum terbukti ada. Jangan
+  mengembalikannya sampai sumber dan mekanisme verifikasinya disetujui.
+- Pesan “ajukan paling lambat 30 hari” dan label “SEGERA” menyatakan tenggat
+  atau urgensi hukum yang tidak boleh dibuat dari angka contoh.
+- Tautan `/portal/sbu/ajukan?jenis=perpanjang` belum diverifikasi sebagai route
+  aktif; jangan kirim CTA ke URL yang belum dipastikan tersedia.
+- Handler contoh tidak menangani tanggal kosong/tidak valid atau kegagalan
+  sumber. Respons harus membedakan data yang belum tercatat dari kegagalan
+  membaca sumber tanpa mengarang status.
+
 ## Peran Muse
 
 Muse tidak dipakai pada versi awal tiga alat ini. Bila kelak ada kebutuhan
