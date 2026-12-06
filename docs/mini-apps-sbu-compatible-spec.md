@@ -5,9 +5,9 @@
 Rancangan saja. Dokumen ini tidak mengubah kode, skema, data, provider AI,
 workflow, atau deployment. Tidak ada SQL atau panggilan ke Muse yang dijalankan.
 
-Dokumen ini mengoreksi dua lampiran adopsi Mini Apps SBU berdasarkan arsitektur
-Gustafta yang ada dan keputusan bahwa status SBU pribadi bersumber dari Data
-Master.
+Dokumen ini mengoreksi spesifikasi Mini Apps SBU dan bahan integrasi lanjutannya
+berdasarkan arsitektur Gustafta yang ada dan keputusan bahwa status SBU pribadi
+bersumber dari Data Master.
 
 ## Keputusan rancangan
 
@@ -161,6 +161,77 @@ route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
   `prefers-reduced-motion`; fokus keyboard dan label/status form juga belum
   dispesifikasikan lengkap. Daftar Definition of Done dan tabel “✅ Lengkap”
   adalah klaim penulis, bukan bukti aset, implementasi, atau verifikasi selesai.
+
+## Audit Bagian 3 — Integrasi WhatsApp
+
+Rancangan ini merupakan proposal kanal baru, bukan bukti bot Mini Apps sudah
+tersedia. Aplikasi saat ini memiliki integrasi WhatsApp per agen melalui Fonnte
+dan webhook yang juga mengenali format Meta; helper pengiriman umum memakai
+Fonnte. Pencarian skema/kode tidak menemukan tabel mapping akun WhatsApp,
+token login dari WhatsApp, atau worker notifikasi Mini Apps yang diusulkan.
+Jangan anggap integrasi chat per agen sebagai identitas akun Gustafta.
+
+- **Jangan buat login kedua atau JWT dari URL.** Contoh `ref=user_id` bersama
+  `session` di query string mengekspos identitas dan bearer token melalui
+  riwayat browser, log, analitik, atau perujuk. Jangan membuat JWT baru dari
+  `ref`; pertahankan sesi cookie Gustafta. Jika kelak ada handoff, gunakan
+  tantangan sekali pakai yang singkat masa berlakunya, terikat pada akun dan
+  permintaan yang sudah diautentikasi, lalu konsumsi secara atomik. QR scan
+  tidak otomatis membuktikan kepemilikan akun.
+- **Pautkan nomor dengan sesi akun yang sudah ada.** OTP email yang diminta
+  lewat WhatsApp dan tabel mapping baru belum mendefinisikan verifikasi,
+  pengambilalihan nomor, perubahan nomor, percobaan ulang, batas percobaan,
+  atau pemulihan akun. OTP WhatsApp untuk login/registrasi yang sudah ada bukan
+  persetujuan terpisah untuk notifikasi pemasaran atau pesan proaktif.
+- **Validasi webhook masuk sebelum diproses.** Contoh memverifikasi GET
+  challenge, tetapi tidak menunjukkan autentikasi/signature untuk POST.
+  Verifikasi harus mengikuti mekanisme provider yang dipilih. Balasan HTTP 200
+  sebelum pekerjaan dipersistenkan dapat menghilangkan pesan jika proses mati;
+  deduplikasi dalam `Set` lokal juga tidak menjamin idempotensi lintas restart
+  atau replika. Jangan mengandalkan cooldown memori untuk pesan penting.
+- **Jangan catat payload atau nomor mentah.** Contoh menyimpan semua percakapan
+  beserta nomor telepon dan mencetak seluruh payload/provider response. Jalur
+  webhook per agen yang ada saat ini juga mencatat payload masuk lengkap.
+  Rancangan baru harus menentukan minimisasi data, redaksi log, retensi,
+  pembatasan akses, penghapusan, dan tujuan pemrosesan sebelum menyimpan chat.
+  Pernyataan “dienkripsi at-rest” belum didukung rancangan kunci atau kontrol.
+- **Pisahkan izin baca dari izin kirim.** Endpoint kirim dan klasifikasi intent
+  tidak boleh memberi kemampuan mengirim pesan hanya dari nomor atau teks
+  bebas. Permintaan konsultasi, perubahan, dan pengajuan harus menggunakan
+  alur konfirmasi yang sesuai; intent hasil pencocokan kata atau Muse tidak
+  pernah menjadi otorisasi. Jangan kirim ringkasan SBU, dokumen, atau data
+  perusahaan ke WhatsApp tanpa opt-in untuk tujuan tersebut dan isi yang
+  dibatasi.
+- **Tautan publik hasil harus ditunda.** Share card menyimpan `user_id`,
+  kualifikasi, skor, dan URL publik tanpa masa berlaku, pencabutan, cakupan
+  penerima, atau persetujuan yang dirancang. Jangan membuat hasil pribadi dapat
+  dibuka atau diteruskan dengan tautan permanen; fitur berbagi tidak termasuk
+  tahap awal.
+- **Perbaiki rancangan opt-out sebelum dipakai.** Contoh
+  `pesan.toLowerCase() in ['stop', ...]` tidak menguji keanggotaan array,
+  sehingga perintah berhenti tidak akan dikenali seperti yang dimaksud.
+  Pencocokan harus eksplisit dan ternormalisasi; status berhenti harus memblokir
+  semua job proaktif, dan aktivasi kembali memerlukan persetujuan yang jelas.
+- **Jadwal notifikasi belum aman/idempoten.** Query harian memilih seluruh
+  rentang 0–30 hari, bukan hanya H-30/H-7/H-1; tidak ada deduplikasi per
+  pengguna, dokumen, dan tanggal kirim, serta query tidak memfilter opt-out.
+  Zona waktu database dan hitung tanggal juga belum ditetapkan. Jika kelak
+  disetujui, worker perlu klaim/idempotensi lintas replika, retry yang aman,
+  dan pencatatan hasil kirim yang benar; jangan menjalankan cron contoh.
+- **Pilih satu jalur provider dan verifikasi kontraknya.** Proposal memakai
+  WhatsApp Cloud API langsung, sedangkan jalur kirim yang tersedia memakai
+  Fonnte dan integrasi per agen. Keputusan provider, nomor bisnis, webhook,
+  izin, template, callback status, serta penanganan kegagalan belum dibuat.
+  Endpoint, format tombol/list, batas pesan, jendela percakapan, versi Graph
+  API, kategori template, dan harga adalah klaim yang perlu diverifikasi
+  terhadap dokumentasi dan akun provider saat persetujuan dilakukan; tabel
+  biaya 2026 bukan dasar anggaran.
+- **Klaim kemampuan dan uji masih ilustratif.** Alat cek SBU/SKK, kelengkapan,
+  subklasifikasi, konsultasi, template Meta, deep link Mini Apps, dan worker
+  belum dibuktikan tersedia sebagai satu alur. Uji yang menyatakan 10 pesan
+  masuk selalu dibalas bertentangan dengan rate limit, sedangkan “7 skenario
+  lulus”, 100 chat serentak, roadmap delapan minggu, serta status ✅ pada
+  ringkasan bukan hasil pengujian atau komitmen yang telah disetujui.
 
 ## Aturan bersama
 
