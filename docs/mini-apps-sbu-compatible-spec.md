@@ -306,6 +306,82 @@ Render.
   fitur, dan persetujuan deployment. Status “✅” di tabel bukan bukti
   persetujuan atau penyelesaian.
 
+## Audit Halaman Produk dan Store
+
+Tiga lampiran ini adalah draf copy dan rancangan katalog; bukan bukti bahwa fitur,
+klaim, harga, atau kebijakan yang disebut sudah tersedia atau disetujui.
+
+- **Identitas “Muse AI” perlu diselaraskan.** Arsitektur Gustafta saat ini
+  membedakan model yang merancang prompt dari provider untuk chat harian melalui
+  router. Lampiran belum mengidentifikasi layanan bernama Muse yang benar-benar
+  menjadi runtime produk. Jangan menulis “Ditenagai Muse AI” atau mengaitkan
+  semua tindakan dengan Muse sebelum nama, peran, dan kemampuan implementasinya
+  dipastikan.
+- **Copy fitur menyatakan kemampuan yang belum dibuktikan.** Pembacaan data akun
+  real-time, seluruh tool-use MultiClaw, rekomendasi checklist, denda, lacak
+  progres, pengingat proaktif, konsultasi video, dan alur beli-ke-fulfillment
+  harus dipetakan ke endpoint dan pengalaman yang benar-benar tersedia. Klaim
+  “1 juta token”, “100+ halaman”, “instan/3 menit”, dan “akurasi maksimal” tidak
+  boleh dipakai tanpa batas produk serta hasil uji yang mewakili penggunaan
+  nyata. Bedah Dokumen yang ada memakai provider Gustafta dan memiliki batas
+  ekstraksi; ia bukan pembacaan tanpa batas oleh Muse.
+- **Jangan menjanjikan fakta regulasi tanpa cakupan sumber.** Permen PU 6/2025
+  tidak otomatis menjadi dasar bagi semua produk, layanan, SKK, proyek, kontrak,
+  dan isi katalog. Tampilkan rujukan yang tepat hanya setelah sumber primer,
+  pasal, versi, dan ruang lingkup tiap klaim ditinjau. Hindari klaim “anti-
+  halusinasi” sebagai jaminan mutlak; jelaskan batas sumber dan kapan hasil
+  belum cukup.
+- **Klaim keamanan dan AI perlu bukti serta batas yang jelas.** “Data
+  terenkripsi”, “tidak digunakan untuk training”, “Contributor dimatikan”,
+  “data aman”, “tidak mengakses data pengguna lain”, dan “Anti-IDOR” adalah
+  klaim teknis/kebijakan yang perlu dibuktikan untuk jalur, penyimpanan, dan
+  provider terkait. Jangan menyimpulkan pengaturan provider tertentu berlaku ke
+  seluruh aplikasi. Hindari menampilkan isi, pertanyaan, atau dokumen privat
+  dalam demo publik; rate limit berdasarkan IP saja bukan pengganti kontrol
+  biaya, penyalahgunaan, dan pembatasan sumber.
+- **Copy pelanggan mengikuti istilah produk Gustafta.** Jangan menyebut fitur
+  customer-facing sebagai “chatbot”; gunakan “Asisten AI” atau “AI Specialist”
+  sesuai konteks. Landing “produk AI”, Store, dan katalog perlu membedakan
+  produk/layanan dengan tier langganan platform, bukan membuat skema harga baru.
+- **Harga dan penawaran belum disetujui.** Rp50.000 per dokumen, Rp250.000 per
+  sesi, Rp150.000 per Bimtek, paket Enterprise contoh, serta “Mini Apps dasar
+  gratis” tidak boleh diterbitkan sebagai harga atau ketersediaan resmi.
+  Pencocokannya harus ke sumber harga/produk yang berlaku, hak akses tier, dan
+  alur pembayaran/fulfillment yang sudah ada. “Gratis” juga tidak boleh dibaca
+  sebagai tier gratis permanen.
+- **Ada benturan dengan katalog dan pembayaran yang berjalan.** Aplikasi sudah
+  memiliki `/store` dan `/store/katalog`, `storeProducts`, `storeOrders`, jalur
+  pembayaran Scalev, serta pemetaan produk. Jangan membuat tabel `products`,
+  `orders`, atau `service_credits` paralel atau memilih Midtrans/Xendit dari
+  contoh ini tanpa desain migrasi dan keputusan pembayaran tersendiri.
+  Deployment Render tetap pending; webhook baru atau layanan tambahan tidak
+  boleh diaktifkan dari blueprint ini.
+- **Jangan mempercayai konteks produk kiriman browser.** Deep link boleh membawa
+  slug/ID produk untuk navigasi, tetapi harga, hak akses, dan konteks terpercaya
+  harus diambil ulang dari katalog server. `initial_message` atau `product_context`
+  dari klien tidak boleh menjadi instruksi tepercaya atau membuka akses data
+  pengguna.
+- **Kebijakan layanan belum menjadi copy final.** Garansi revisi, refund,
+  pembatalan H-1, rekaman sesi, rekaman dan ringkasan email, konsultasi oleh
+  “ahli bersertifikat”, serta hasil yang “diverifikasi” perlu dasar operasional,
+  kompetensi, persetujuan, dan kebijakan tertulis. Rekaman sesi khususnya
+  memerlukan pemberitahuan, persetujuan, akses, dan masa simpan yang jelas.
+- **CTA dan data terstruktur bisa menyesatkan.** `SoftwareApplication` dengan
+  harga `0`, “Daftar Akun Gratis”, atau CTA yang langsung memulai trial tidak
+  cocok bila tidak ada penawaran tersebut dan funnel resmi mewajibkan Blueprint
+  serta Starter Kit. Jangan memasang harga nol/schema Offer atau UTM sebelum
+  status penawaran dan analitik disetujui; hindari menaruh data sensitif di URL.
+- **Jalur Store membutuhkan gerbang manusia dan status pembayaran yang sah.**
+  Redirect login, pembayaran sukses, atau halaman konfirmasi bukan bukti order
+  telah dibayar. Hak akses/kredit hanya boleh diberikan oleh pemrosesan order
+  terverifikasi yang idempoten, bukan oleh klien atau halaman kembali. Alur
+  pembelian untuk konsultasi, Bimtek, dan Bedah Dokumen juga berbeda; jangan
+  menganggap satu jenis kredit otomatis memenuhi ketiganya.
+- **Jangan mengklaim integrasi UI yang belum ada.** Sidebar MultiClaw dengan
+  konteks produk, pencarian katalog, filter, empty state, CTA dan tracking perlu
+  diuji pada rute serta komponen yang benar-benar berjalan. Checklist selesai
+  pada lampiran adalah kriteria usulan, bukan hasil implementasi atau verifikasi.
+
 ## Aturan bersama
 
 - **Asal data harus terlihat.** Bedakan catatan Data Master pribadi dengan
