@@ -74,6 +74,18 @@ Karena database development/production belum boleh diasumsikan terpisah, tahap k
 - Otorisasi, kuota, batas akses, perakitan prompt, dan RAG tetap dikuasai server Gustafta. RAG serta embedding yang sudah berjalan tidak otomatis diganti oleh provider teks.
 - Log hanya mencatat provider, model, status, waktu respons, jumlah token, dan kategori error. Jangan log API key, prompt, dokumen, percakapan, atau isi jawaban.
 
+### Kontrak status SBU pribadi
+
+Untuk status SBU akun, gunakan konteks server-side dari Data Master yang sudah ada; jangan membuat alat `cek_status_sbu` yang menyiratkan sambungan ke Portal. Jalur ini adalah pembacaan catatan, bukan tool-calling ke sumber resmi.
+
+- **Identitas:** backend mengambil `userId` dari sesi login yang sudah diverifikasi dan membatasi query ke baris milik akun itu. Jangan menerima `user_id` dari prompt, payload model, atau nomor pengajuan sebagai pengganti autentikasi.
+- **Masukan:** pertanyaan pengguna dan identitas sesi di server. Model tidak memilih akun, tabel, URL, atau sumber data.
+- **Keluaran yang diizinkan:** nama perusahaan, nomor SBU yang tersimpan, status yang dicatat pengguna, masa berlaku yang tersimpan, dan tanggal catatan terakhir diperbarui.
+- **Keluaran yang dilarang tanpa sumber terpisah:** tahap verifikasi/pengajuan resmi, status pembayaran, dokumen yang kurang, persetujuan/penolakan, atau tindakan lanjutan dengan tenggat.
+- **Tidak ada catatan:** sampaikan bahwa catatan Data Master SBU belum tersedia untuk akun tersebut; jangan menyatakan tidak ada pengajuan resmi.
+- **Sumber gagal dibaca:** sampaikan bahwa catatan tidak tersedia saat ini; jangan menebak atau menggantinya dengan lookup publik yang tidak terkait.
+- Jangan memakai data dummy untuk menyatakan bahwa pemeriksaan SBU resmi sudah berfungsi.
+
 ## Fallback dan streaming
 
 - Jalur default pelanggan tidak memasukkan Muse ke rantai fallback selama pilot.
