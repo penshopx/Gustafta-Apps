@@ -13,6 +13,8 @@ Karena itu, integrasi langsung saat ini berisiko menambah pemrosesan data privat
 
 Koreksi kompatibilitas skema dan worker Bedah Dokumen tercatat terpisah di `docs/bedah-dokumen-muse-compatible-spec.md`; dokumen itu juga hanya spesifikasi dan tidak menjalankan migrasi atau panggilan provider.
 
+Rancangan ticket center Klinik yang berbeda dari alur chat publik tercatat di `docs/muse-klinik-ticket-workflow-compatible-spec.md`; dokumen itu juga tidak membuat tabel, route, UI, atau panggilan provider.
+
 ## Batas produk
 
 Ruang Proyek adalah produk per proyek, berbeda dari Workroom engine:
