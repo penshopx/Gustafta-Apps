@@ -10,6 +10,7 @@ import {
   ArrowLeft, Send, Loader2, Zap, CheckCircle2, Clock, AlertCircle,
   BookOpen, ChevronDown, ChevronUp, Map as MapIcon, FileText, Shield,
   DollarSign, ClipboardList, Search, Globe, Scale, Lock, Star, Database,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "wouter";
 import { ChatInputBar, MessageActions, AttachmentRow, ChatAttachment } from "@/components/chat-input-bar";
@@ -40,19 +41,19 @@ const ROLE_META: Record<string, { icon: React.ReactNode; label: string; color: s
   "MAPPER": {
     icon: <MapIcon className="h-3 w-3" />,
     label: "Mapping",
-    color: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+    color: "bg-blue-500/20 text-blue-200 border-blue-400/30",
     code: "MAP",
   },
   "QUALIFY": {
     icon: <Star className="h-3 w-3" />,
     label: "Kualifikasi",
-    color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    color: "bg-sky-500/20 text-sky-200 border-sky-400/30",
     code: "QLFY",
   },
   "DOCS": {
     icon: <FileText className="h-3 w-3" />,
     label: "Dokumen",
-    color: "bg-lime-500/20 text-lime-300 border-lime-500/30",
+    color: "bg-cyan-500/20 text-cyan-200 border-cyan-400/30",
     code: "DOCS",
   },
   "SKKMATCH": {
@@ -131,14 +132,14 @@ function SubAgentPanel({ agents }: { agents: SubAgentStatus[] }) {
   const done = agents.filter(a => a.status === "done").length;
 
   return (
-    <div className="mt-2 rounded-lg border border-amber-800/40 bg-amber-950/30 text-xs overflow-hidden">
+    <div className="mt-2 rounded-xl border border-blue-300/15 bg-[#0c1a2d] text-xs overflow-hidden">
       <button
         className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-white/5 transition-colors"
         onClick={() => setExpanded(!expanded)}
         data-testid="button-expand-subagents"
       >
-        <BookOpen className="h-3 w-3 text-amber-400 shrink-0" />
-        <span className="text-amber-300 font-medium">
+        <BookOpen className="h-3 w-3 text-blue-300 shrink-0" />
+        <span className="text-blue-200 font-medium">
           {running > 0 ? `${running} agen aktif…` : `${done}/${agents.length} agen selesai`}
         </span>
         <div className="flex gap-1 ml-auto">
@@ -153,7 +154,7 @@ function SubAgentPanel({ agents }: { agents: SubAgentStatus[] }) {
         {expanded ? <ChevronUp className="h-3 w-3 text-white/30" /> : <ChevronDown className="h-3 w-3 text-white/30" />}
       </button>
       {expanded && (
-        <div className="border-t border-amber-800/30 px-3 py-2 space-y-1.5">
+        <div className="border-t border-blue-300/10 px-3 py-2 space-y-1.5">
           {agents.map((a, i) => {
             const meta = getRoleMeta(a.role);
             return (
@@ -189,7 +190,7 @@ function ChatMessage({ msg }: { msg: Message }) {
   if (isUser) {
     return (
       <div className="flex justify-end mb-4">
-        <div className="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-amber-700/70 text-white text-sm">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 bg-gradient-to-br from-blue-600 to-blue-700 border border-blue-300/15 text-white text-sm shadow-lg shadow-blue-950/20">
           {msg.content}
         </div>
       </div>
@@ -199,18 +200,18 @@ function ChatMessage({ msg }: { msg: Message }) {
   return (
     <div className="flex justify-start mb-4 group">
       <div className="max-w-[90%] space-y-1">
-        <div className="rounded-2xl rounded-tl-sm px-4 py-3 bg-white/8 border border-white/10 text-sm text-white/90 leading-relaxed">
+        <div className="rounded-2xl rounded-tl-md px-4 py-3 bg-[#101d30] border border-slate-600/60 text-sm text-slate-100 leading-relaxed shadow-lg shadow-black/10">
           {msg.isStreaming && !msg.content ? (
-            <span className="inline-flex items-center gap-1.5 text-white/40">
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
               <Loader2 className="h-3 w-3 animate-spin" />
               <span className="text-xs">Mengkoordinasikan 10 agen SBUClaw…</span>
             </span>
-          ) : <MessageContent text={cleanContent || ""} className="text-sm text-white/90" />}
+          ) : <MessageContent text={cleanContent || ""} className="text-sm text-slate-100" />}
         </div>
         <AiTransparencyLabel msg={msg} />
         <BrainChip fields={brainFields} />
         {msg.dataMasterInjected && (
-          <div className="flex items-center gap-1.5 text-[10px] text-emerald-400/70 px-1 mt-0.5">
+          <div className="flex items-center gap-1.5 text-[10px] text-sky-300/80 px-1 mt-0.5">
             <Database className="h-2.5 w-2.5" />
             <span>Data Nyata BUJK &amp; Harga Material digunakan</span>
           </div>
@@ -219,7 +220,7 @@ function ChatMessage({ msg }: { msg: Message }) {
           <SubAgentPanel agents={msg.subAgents} />
         )}
         {msg.orchestrationMs && !msg.isStreaming && (
-          <div className="text-[10px] text-white/20 px-1">
+          <div className="text-[10px] text-slate-400/70 px-1">
             {(msg.orchestrationMs / 1000).toFixed(1)}s · OpenClaw L4
           </div>
         )}
@@ -422,95 +423,87 @@ export default function SbuClawChat() {
   const ready = !agentLoading && agentId !== null;
 
   return (
-    <div className="flex flex-col h-screen bg-[#0c0800] text-white">
+    <div className="flex flex-col h-screen min-h-[100dvh] bg-[#07111f] text-slate-50">
 
       {/* Header */}
-      <div className="shrink-0 border-b border-white/10 px-4 py-3 flex items-center gap-3 bg-[#130e00]/80 backdrop-blur">
+      <div className="shrink-0 border-b border-blue-300/15 px-4 py-3 flex items-center gap-3 bg-gradient-to-r from-[#081426] via-[#0c2445] to-[#123e79] backdrop-blur">
         <Link href="/">
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-white/60 hover:text-white" data-testid="button-back">
+          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-blue-100/75 hover:bg-white/10 hover:text-white" data-testid="button-back">
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
-        <div className="w-9 h-9 rounded-full bg-amber-900/60 border border-amber-600/40 flex items-center justify-center text-lg">
-          🏗️
+        <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-300/25 flex items-center justify-center">
+          <BookOpen className="h-5 w-5 text-blue-200" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm">{agentData?.name ?? "SBUClaw — Agentic AI SBU Konstruksi"}</div>
-          <div className="text-xs text-white/40 flex items-center gap-1">
-            <Zap className="h-2.5 w-2.5 text-amber-400" />
-            <span>10 Agen Spesialis · Permen PU 6/2025 · OpenClaw L4 ABD-7</span>
+          <div className="font-semibold text-sm text-white">SBUClaw</div>
+          <div className="text-xs text-blue-100/75 flex items-center gap-1">
+            <Zap className="h-3 w-3 text-sky-300" />
+            <span className="truncate">{agentData?.tagline ?? "Asisten SBU Gustafta · 10 Agen Spesialis · Permen PU 6/2025"}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs border-amber-500/40 text-amber-300 hidden sm:flex">
-            SBUClaw v1
+          <Badge variant="outline" className="text-xs border-blue-200/25 bg-slate-950/20 text-blue-100 hidden sm:flex">
+            SBU Konstruksi
           </Badge>
-          <Badge variant="outline" className="text-xs border-white/20 text-white/50">
+          <Badge variant="outline" className="text-xs border-white/20 text-white/70 hidden md:flex">
             ABD v1.1
           </Badge>
           {agentLoading && <Loader2 className="h-4 w-4 animate-spin text-white/40" />}
-          {ready && <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />}
+          {ready && <div className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" aria-label="SBUClaw siap" />}
         </div>
       </div>
 
       {/* 10-Agent legend strip */}
-      <div className="shrink-0 border-b border-white/5 px-3 py-2 flex items-center gap-1.5 overflow-x-auto bg-[#0f0a00]/60">
-        <span className="text-xs text-white/30 shrink-0 mr-1">10 Agen:</span>
+      <div className="shrink-0 border-b border-blue-200/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto bg-[#0a1728]">
+        <span className="text-xs text-slate-300/80 shrink-0 mr-1">Spesialis:</span>
         {AGENT_LEGEND.map(role => {
           const meta = getRoleMeta(role);
           return (
-            <div key={role} className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded border shrink-0 ${meta.color}`}>
+            <div key={role} className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full border shrink-0 ${meta.color}`}>
               {meta.icon}
               <span className="font-mono text-[10px]">{meta.code}</span>
-              <span className="hidden sm:inline text-white/30">·</span>
+              <span className="hidden sm:inline text-white/45">·</span>
               <span className="hidden sm:inline">{meta.label}</span>
             </div>
           );
         })}
-        <span className="text-xs text-white/20 ml-2 shrink-0 hidden md:inline">Permen PU 6/2025 · BS·BG·IL·IM·KO · OSS-RBA + LPJK</span>
+        <span className="text-xs text-slate-300/60 ml-2 shrink-0 hidden lg:inline">BS · BG · IL · IM · KO · OSS-RBA + LPJK</span>
       </div>
 
       {/* Messages */}
-      <ScrollArea className="flex-1 px-4 py-4" ref={scrollRef as any}>
+      <ScrollArea className="flex-1 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.14),_transparent_60%)] px-4 py-4" ref={scrollRef as any}>
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[300px] gap-5 text-center px-4">
-            <div className="text-5xl">🏗️</div>
-            <div>
-              <div className="font-semibold text-xl mb-1 bg-gradient-to-r from-amber-300 to-yellow-300 bg-clip-text text-transparent">
-                SBUClaw — Agentic AI Pembuatan SBU Konstruksi
+          <div className="flex flex-col items-center justify-center h-full min-h-[300px] gap-5 text-center px-4 py-6">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-lg shadow-blue-950/50">
+              <Sparkles className="h-7 w-7 text-white" />
+            </div>
+            <div className="max-w-3xl">
+              <div className="font-semibold text-xl sm:text-2xl mb-2 text-white">
+                Apa Yang Bisa Saya Bantu?
               </div>
-              <div className="text-sm text-white/50 max-w-lg">
-                10 agen spesialis bekerja paralel untuk pembuatan SBU Pekerjaan Konstruksi end-to-end:{" "}
-                <span className="text-amber-300">Mapping</span> (subklas BS·BG·IL·IM·KO) ·{" "}
-                <span className="text-yellow-300">Kualifikasi</span> (K/M/B gap) ·{" "}
-                <span className="text-lime-300">Dokumen</span> (A–F checklist) ·{" "}
-                <span className="text-emerald-300">SKK Match</span> ·{" "}
-                <span className="text-teal-300">Surat</span> (5 jenis) ·{" "}
-                <span className="text-cyan-300">Biaya</span> (LSBU estimate) ·{" "}
-                <span className="text-blue-300">Asesmen</span> (8 dimensi) ·{" "}
-                <span className="text-violet-300">OSS</span> (RBA+LPJK) ·{" "}
-                <span className="text-purple-300">Regulasi</span> ·{" "}
-                <span className="text-rose-300">Integritas</span>
+              <div className="text-sm leading-6 text-slate-300 max-w-2xl">
+                Tanyakan pemetaan, persiapan, atau masa berlaku SBU. Saya membantu menata langkah berikutnya dan menjelaskan sumber informasi yang digunakan.
               </div>
-              <div className="text-xs text-white/30 mt-2 max-w-md mx-auto">
-                Regulasi: <span className="text-amber-400">Permen PU No. 6 Tahun 2025</span> (acuan utama) · ABD v1.1 · OpenClaw L4
+              <div className="text-xs text-slate-400 mt-2 max-w-lg mx-auto">
+                Panduan SBU mengacu pada <span className="text-blue-200">Permen PU No. 6 Tahun 2025</span>. Catatan Data Master bukan verifikasi langsung ke Portal SBU.
               </div>
             </div>
 
             {/* Mode chips */}
-            <div className="flex flex-wrap justify-center gap-2 text-xs">
+            <div className="flex flex-wrap justify-center gap-2 text-xs max-w-3xl">
               {[
-                { icon: "🗺️", label: "Smart Mapping" },
-                { icon: "📊", label: "Gap Kualifikasi" },
-                { icon: "📄", label: "Checklist Dokumen" },
-                { icon: "🎓", label: "SKK Personel" },
-                { icon: "✉️", label: "Draft Surat" },
-                { icon: "💰", label: "Estimasi Biaya" },
-                { icon: "🧪", label: "Asesmen 8 Dimensi" },
-                { icon: "🌐", label: "OSS-RBA & LPJK" },
+                "Pemetaan Subklasifikasi",
+                "Kualifikasi",
+                "Checklist Dokumen",
+                "SKK Personel",
+                "Draft Surat",
+                "Estimasi Biaya",
+                "Asesmen",
+                "OSS-RBA & LPJK",
               ].map(c => (
-                <span key={c.label} className="px-2 py-1 rounded border border-white/10 bg-white/5 text-white/60">
-                  {c.icon} {c.label}
+                <span key={c} className="px-2.5 py-1.5 rounded-full border border-blue-200/15 bg-[#0c1a2d] text-slate-200">
+                  {c}
                 </span>
               ))}
             </div>
@@ -522,21 +515,21 @@ export default function SbuClawChat() {
                   key={i}
                   onClick={() => sendMessage(p.text)}
                   disabled={!ready || streaming}
-                  className="text-left text-xs px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:border-amber-500/40 hover:bg-amber-900/20 transition-all disabled:opacity-40 text-white/70"
+                  className="text-left text-xs px-3.5 py-3 rounded-xl border border-blue-200/15 bg-[#0c1a2d] hover:border-blue-300/45 hover:bg-[#102442] transition-all disabled:opacity-40 text-slate-200"
                   data-testid={`prompt-${i}`}
                 >
-                  <span className="mr-1">{p.icon}</span>
+                  <span className="mr-1" aria-hidden="true">{p.icon}</span>
                   {p.text}
                 </button>
               ))}
             </div>
 
-            <div className="text-xs text-white/25 max-w-md text-center">
+            <div className="text-xs text-slate-400/80 max-w-lg text-center leading-5">
               Output ABD-7: Confidence Score · [ASUMSI:] eksplisit · Gap/Ketidakpastian · Next Step · Referensi Regulasi · Risiko · Alternatif · Eskalasi
             </div>
 
             {!ready && !agentLoading && (
-              <div className="text-xs text-red-300/70 bg-red-900/10 border border-red-800/30 rounded-lg px-4 py-2">
+              <div className="text-xs text-red-200 bg-red-950/50 border border-red-400/20 rounded-xl px-4 py-3">
                 SBUClaw Orchestrator belum diinisialisasi. Pastikan seed script sudah dijalankan.
               </div>
             )}
@@ -558,6 +551,7 @@ export default function SbuClawChat() {
         footerText=""
         showClear={messages.length > 0}
         onClear={() => setMessages([])}
+        accent="blue"
       />
 
     </div>

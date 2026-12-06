@@ -31,6 +31,7 @@ interface ChatInputBarProps {
   footerText?: string;
   showClear?: boolean;
   onClear?: () => void;
+  accent?: "blue";
   /** Latest assistant reply text — when provided, enables "Mode Telpon" (phone call voice loop). */
   lastAIMessage?: string;
 }
@@ -44,6 +45,7 @@ export function ChatInputBar({
   showClear = false,
   onClear,
   lastAIMessage,
+  accent,
 }: ChatInputBarProps) {
   const [input, setInput] = useState("");
   const [pendingFiles, setPendingFiles] = useState<ChatAttachment[]>([]);
@@ -234,7 +236,9 @@ export function ChatInputBar({
   };
 
   return (
-    <div className="shrink-0 border-t border-white/10 px-4 pt-3 pb-2 bg-black/30">
+    <div className={`shrink-0 border-t px-4 pt-3 pb-2 ${
+      accent === "blue" ? "border-blue-300/15 bg-[#081426]/90" : "border-white/10 bg-black/30"
+    }`}>
       {pendingFiles.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-2">
           {pendingFiles.map((att, idx) => (
@@ -279,7 +283,11 @@ export function ChatInputBar({
         </div>
       )}
 
-      <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 focus-within:border-white/30 focus-within:ring-1 focus-within:ring-white/10 transition-all max-w-3xl mx-auto">
+      <div className={`flex items-end gap-2 rounded-2xl border px-3 py-2 transition-all max-w-3xl mx-auto ${
+        accent === "blue"
+          ? "border-blue-200/20 bg-[#0d1b2d] focus-within:border-blue-300/50 focus-within:ring-2 focus-within:ring-blue-500/20"
+          : "border-white/15 bg-white/5 focus-within:border-white/30 focus-within:ring-1 focus-within:ring-white/10"
+      }`}>
         {/* Attach file */}
         <button
           onClick={() => fileInputRef.current?.click()}
@@ -353,7 +361,7 @@ export function ChatInputBar({
         <button
           onClick={handleSend}
           disabled={!canSend}
-          className={`shrink-0 mb-0.5 p-1.5 rounded-lg transition-all ${canSend ? "bg-white/20 hover:bg-white/30 text-white" : "text-white/20 cursor-not-allowed"}`}
+          className={`shrink-0 mb-0.5 p-1.5 rounded-lg transition-all ${canSend ? accent === "blue" ? "bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-950/40" : "bg-white/20 hover:bg-white/30 text-white" : "text-white/20 cursor-not-allowed"}`}
           data-testid="button-send"
         >
           {streaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

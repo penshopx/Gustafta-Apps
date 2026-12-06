@@ -1,0 +1,85 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #07111f;
+}
+
+:root {
+  --button-outline: rgba(0, 0, 0, .10);
+  --badge-outline: rgba(0, 0, 0, .05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0, 0, 0, .03);
+  --elevate-2: rgba(0, 0, 0, .08);
+  --background: 43 33% 97%;
+  --foreground: 218 39% 17%;
+  --border: 38 20% 84%;
+  --card: 42 38% 99%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 214 20% 90%;
+  --sidebar: 220 14% 96%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 214 20% 88%;
+  --sidebar-primary: 252 100% 65%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 252 100% 97%;
+  --sidebar-accent-foreground: 252 100% 45%;
+  --sidebar-ring: 252 100% 65%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 214 20% 88%;
+  --primary: 192 58% 29%;
+  --primary-foreground: 42 38% 99%;
+  --secondary: 39 42% 90%;
+  --secondary-foreground: 218 39% 17%;
+  --muted: 40 25% 92%;
+  --muted-foreground: 218 14% 42%;
+  --accent: 38 89% 53%;
+  --accent-foreground: 218 39% 17%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 214 20% 88%;
+  --ring: 252 100% 65%;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --radius: .5rem;
+}
+
+.dark {
+  --button-outline: rgba(255, 255, 255, .10);
+  --badge-outline: rgba(255, 255, 255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, .04);
+  --elevate-2: rgba(255, 255, 255, .09);
+  --background: 224 71% 4%;
+  --foreground: 213 31% 91%;
+  --border: 216 34% 17%;
+  --card: 224 71% 6%;
+  --card-foreground: 213 31% 91%;
+  --card-border: 216 34% 17%;
+  --sidebar: 224 71% 5%;
+  --sidebar-foreground: 213 31% 91%;
+  --sidebar-border: 216 34% 17%;
+  --sidebar-primary: 252 100% 65%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 252 100% 10%;
+  --sidebar-accent-foreground: 252 100% 75%;
+  --sidebar-ring: 252 100% 65%;
+  --popover: 224 71% 6%;
+  --popover-foreground: 213 31% 91%;
+  --popover-border: 216 34% 17%;
+  --primary: 252 100% 65%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 222 47% 11%;
+  --secondary-foreground: 213 31% 91%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215 20% 55%;
+  --accent: 252 100% 12%;
+  --accent-foreground: 252 100% 75%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 216 34% 17%;
+  --ring: 252 100% 65%;
+}
