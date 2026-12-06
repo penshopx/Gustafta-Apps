@@ -98,3 +98,21 @@ Matikan sakelar pilot atau hapus allowlist Claw; provider default, prompt, datab
 - [Muse Spark](https://dev.meta.ai/docs/muse-spark)
 - [Muse Wonder](https://dev.meta.ai/docs/muse-wonder)
 - [Harga dan batas penggunaan](https://dev.meta.ai/docs/pricing-rate-limits)
+
+## Hasil verifikasi dokumentasi resmi (6 Desember 2026)
+
+- Base URL resmi adalah `https://api.meta.ai/v1`; dokumentasi menunjukkan autentikasi Bearer dengan `MODEL_API_KEY`.
+- `muse-spark-1.3` tersedia dalam Standard mode. Muse Spark mendukung Chat Completions dan Responses API; Meta merekomendasikan Responses API untuk alur tool-calling/multi-step. Pilot evaluasi satu putaran memakai Chat Completions, tanpa tool, dan memakai `max_completion_tokens` (field `max_tokens` ditandai deprecated di schema resmi).
+- Batas yang tercantum untuk `muse-spark-1.3`: 3.000 request/menit dan 4.000.000 token/menit per tim. API menghitung pemakaian seluruh key dalam tim bersama-sama; batas aktual perlu diperiksa kembali pada akun sebelum uji.
+- Harga Standard Muse Spark yang tercantum saat pemeriksaan: input USD 1,25/1 juta token, cached input USD 0,15/1 juta token, dan output USD 4,25/1 juta token. Harga dapat berubah dan harus diperiksa kembali sebelum pemakaian berbayar.
+- Dokumentasi menyatakan Standard mode tidak memakai konten untuk melatih model Meta; Contributor mode memberi izin penggunaan konten untuk pelatihan. Pilot hanya memakai Standard mode.
+- Pemeriksaan ini tidak memastikan masa retensi, lokasi pemrosesan, atau seluruh ketentuan pengolahan data. Karena itu, tidak ada data pelanggan atau sumber privat yang boleh dikirim dalam pilot.
+- Gustafta memakai nama secret khusus `META_MUSE_API_KEY` sebagai konfigurasi lokal pilot; nilainya dipetakan ke header Bearer. Secret ini belum tersedia, dan belum ada pemanggilan API nyata.
+
+## Harness evaluasi lokal
+
+- `scripts/fixtures/meta-muse-sbu-benchmark.json` berisi 20 kasus berbasis sumber publik dari register bukti SBU. Kasus masih menunggu tinjauan manusia; pemanggilan API berbayar ditolak sampai setiap kasus memiliki `reviewedBy`.
+- Jalankan `npx tsx scripts/evaluate-meta-muse.ts` untuk preflight tanpa API. Pemanggilan nyata memerlukan `--live --confirm-billable`, `META_MUSE_PILOT_ENABLED=true`, secret `META_MUSE_API_KEY`, dan semua kasus telah ditinjau. Script menolak `NODE_ENV=production`.
+- Uji langsung memakai router Gustafta saat ini sebagai baseline dan meminta Muse secara berurutan; tidak menggunakan endpoint chat, database, kuota, atau sumber privat. Hasil disimpan di `generated-artifacts/meta-muse/`, yang tidak masuk Git/deployment.
+- Biaya Muse dihitung dari usage response dan harga Standard di atas. Biaya baseline hanya dihitung bila harga provider saat ini diisi melalui environment `BASELINE_INPUT_USD_PER_MILLION` dan `BASELINE_OUTPUT_USD_PER_MILLION` (opsional `BASELINE_CACHED_INPUT_USD_PER_MILLION`); harga tidak ditebak atau di-hardcode.
+- Sampai API key tersedia dan tinjauan manusia selesai, hasil yang sah hanya preflight dan tes mock; belum ada kesimpulan mutu, latensi, biaya aktual, atau rekomendasi untuk penggunaan pelanggan.

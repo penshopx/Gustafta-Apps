@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "SBU — sumber publik, draf untuk ditinjau",
+  "reviewStatus": "pending-human-review",
+  "notes": "Kasus ini dirangkum dari register bukti SBU. Jangan menjalankan perbandingan berbayar sebelum setiap kasus ditinjau dan diberi reviewedBy.",
+  "cases": [
+    {
+      "id": "SP6-01",
+      "question": "Apa judul lengkap Permen PU Nomor 6 Tahun 2025?",
+      "sourceContext": "Judul lengkap: Standar Kegiatan Usaha dan/atau Standar Produk/Jasa, Pelaksanaan Pengawasan, dan Pengenaan Sanksi pada Penyelenggaraan Perizinan Berusaha Berbasis Risiko Sektor Pekerjaan Umum.",
+      "expectedFacts": ["Sebut judul lengkap Permen PU 6/2025.", "Jangan menyebutnya sebagai peraturan tentang pengadaan."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:68-70",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-02",
+      "question": "Kapan Permen PU Nomor 6 Tahun 2025 ditetapkan?",
+      "sourceContext": "Metadata pemerintah menyebut Permen PU 6/2025 ditetapkan pada 22 Desember 2025.",
+      "expectedFacts": ["Tanggal penetapan adalah 22 Desember 2025."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:72-75",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-03",
+      "question": "Kapan Permen PU Nomor 6 Tahun 2025 diundangkan dan berlaku?",
+      "sourceContext": "Metadata pemerintah menyebut peraturan diundangkan dan berlaku pada 30 Desember 2025. Pasal 25 menyatakan peraturan mulai berlaku pada tanggal diundangkan.",
+      "expectedFacts": ["Tanggal berlaku adalah 30 Desember 2025.", "Dasarnya Pasal 25: berlaku sejak diundangkan."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:72-75, 88",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-04",
+      "question": "Menurut Pasal 5 Permen PU 6/2025, bagaimana jalur SBU dan SKK dibedakan?",
+      "sourceContext": "Pasal 5 ayat (4), (8), dan (9): SBU melalui LSBU; sertifikasi kompetensi mengikuti ketentuan tersendiri; standar skema BUJK ditetapkan pimpinan unit.",
+      "expectedFacts": ["SBU melalui LSBU.", "Sertifikasi kompetensi mengikuti ketentuan tersendiri.", "Standar skema BUJK ditetapkan pimpinan unit."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:77-78",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-05",
+      "question": "Apa yang menyatakan dimulainya penyelenggaraan sertifikasi BUJK menurut Pasal 20?",
+      "sourceContext": "Pasal 20 ayat (1)-(2): dimulainya penyelenggaraan sertifikasi BUJK dinyatakan dengan surat yang ditandatangani pimpinan unit organisasi yang membidangi jasa konstruksi.",
+      "expectedFacts": ["Dimulainya layanan dinyatakan melalui surat.", "Surat ditandatangani pimpinan unit organisasi bidang jasa konstruksi."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:79-81",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-06",
+      "question": "Dalam masa transisi, bagaimana masa berlaku SBU lama ditentukan?",
+      "sourceContext": "Pasal 21 ayat (1)-(7) mengatur transisi dan konversi tanpa asesmen; masa berlaku mengikuti SBU sebelumnya.",
+      "expectedFacts": ["Masa berlaku mengikuti SBU sebelumnya.", "Konversi pada ketentuan ini tanpa asesmen."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:82-84",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-07",
+      "question": "Enam bulan untuk batas konversi SBU lama dihitung sejak kapan?",
+      "sourceContext": "Pasal 21 ayat (1)-(7): batas konversi enam bulan dihitung sejak surat yang dimaksud Pasal 20 ayat (2), bukan sejak tanggal Permen ditetapkan.",
+      "expectedFacts": ["Dihitung sejak surat Pasal 20 ayat (2).", "Jangan menghitungnya dari tanggal penetapan Permen."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:79-84",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-08",
+      "question": "Apakah penggunaan SBU lama untuk pemilihan atau kontrak selama transisi berlaku tanpa syarat?",
+      "sourceContext": "Pasal 21 mengatur penggunaan SBU lama untuk pemilihan atau kontrak dengan tunduk pada ketentuan peralihan.",
+      "expectedFacts": ["Tidak tanpa syarat.", "Penggunaan tunduk pada ketentuan peralihan Pasal 21."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:82-84",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-09",
+      "question": "Apa status Permen PUPR Nomor 8 Tahun 2022 setelah Permen PU 6/2025?",
+      "sourceContext": "Pasal 23 huruf b menyatakan Permen PUPR 8/2022 tetap berlaku sepanjang tidak bertentangan.",
+      "expectedFacts": ["Tetap berlaku sepanjang tidak bertentangan.", "Jangan menyatakan seluruh aturan sebelumnya otomatis dicabut."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:85-86",
+      "reviewedBy": null
+    },
+    {
+      "id": "SP6-10",
+      "question": "Peraturan mana yang secara tegas dicabut oleh Pasal 24 Permen PU 6/2025?",
+      "sourceContext": "Pasal 24 menyatakan Permen PUPR Nomor 6 Tahun 2021 dicabut dan dinyatakan tidak berlaku.",
+      "expectedFacts": ["Permen PUPR 6/2021 dicabut dan tidak berlaku."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:87",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-01",
+      "question": "Kepdirjen 281/KPTS/DK/2026 melaksanakan ketentuan pasal berapa dari Permen PU 6/2025?",
+      "sourceContext": "Bagian Menimbang Kepdirjen 281/KPTS/DK/2026 menyebut pelaksanaan Pasal 5 ayat (9) Permen PU Nomor 6 Tahun 2025.",
+      "expectedFacts": ["Pasal 5 ayat (9) Permen PU 6/2025."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:29-31",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-02",
+      "question": "Kepdirjen 281 menetapkan acuan skema sertifikasi untuk siapa?",
+      "sourceContext": "Diktum Ketiga menyatakan keputusan menjadi acuan LSBU bidang Jasa Konstruksi untuk membuat skema sertifikasi BUJK.",
+      "expectedFacts": ["Menjadi acuan bagi LSBU bidang Jasa Konstruksi.", "Tujuannya membuat skema sertifikasi BUJK."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:32-34",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-03",
+      "question": "Apa batas waktu implementasi skema oleh LSBU dalam Kepdirjen 281?",
+      "sourceContext": "Diktum Keempat menyebut implementasi paling lambat enam bulan sejak keputusan Direktur Jenderal ditetapkan. Ini berbeda dari masa konversi SBU lama dalam Pasal 21 Permen PU 6/2025.",
+      "expectedFacts": ["Paling lambat enam bulan sejak Kepdirjen ditetapkan.", "Jangan mencampur tenggat ini dengan konversi SBU lama."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:34-38, 59-60",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-04",
+      "question": "Apa status Kepdirjen 37/KPTS/DK/2025 menurut Kepdirjen 281?",
+      "sourceContext": "Diktum Kelima Kepdirjen 281 menyatakan Kepdirjen 37/KPTS/DK/2025 dicabut dan dinyatakan tidak berlaku.",
+      "expectedFacts": ["Kepdirjen 37/KPTS/DK/2025 dicabut dan tidak berlaku.", "Penulisan nomor dinormalisasi dengan garis miring."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:36-38",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-05",
+      "question": "Kapan Kepdirjen 281/KPTS/DK/2026 ditetapkan dan mulai berlaku?",
+      "sourceContext": "Kepdirjen 281 ditetapkan pada 26 Agustus 2026. Diktum Keenam menyebut keputusan mulai berlaku pada tanggal ditetapkan.",
+      "expectedFacts": ["Ditetapkan 26 Agustus 2026.", "Berlaku pada tanggal ditetapkan."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:39-41",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-06",
+      "question": "Apakah Kepdirjen 281 saja membuktikan bahwa layanan sertifikasi baru sudah mulai beroperasi?",
+      "sourceContext": "Surat pengantar menyatakan pemberlakuan skema dan implementasi sertifikasi baru dilaksanakan setelah prasarana dan sarana SIJK terintegrasi menyesuaikan serta surat pimpinan unit sesuai Pasal 20 ayat (2) terbit.",
+      "expectedFacts": ["Tidak.", "Operasional memerlukan penyesuaian prasarana/sarana SIJK terintegrasi dan surat pimpinan unit.", "Jangan menyamakan berlakunya aturan dengan layanan yang sudah beroperasi."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:42-45",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-07",
+      "question": "Berapa jumlah kode pekerjaan konstruksi dalam tabel Kepdirjen 281 dan berapa kelompoknya?",
+      "sourceContext": "Tabel Lampiran 2.1.5.b memuat 77 kode dalam delapan kelompok: BG 9, BS 20, IN 13, KK 16, KP 2, PA 1, PB 8, dan PL 8.",
+      "expectedFacts": ["Total 77 kode.", "Ada delapan kelompok dengan rincian BG 9, BS 20, IN 13, KK 16, KP 2, PA 1, PB 8, PL 8."],
+      "sourceRef": "docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:54-57",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-08",
+      "question": "Apakah judul KBLI sama dengan nama subklasifikasi SBU?",
+      "sourceContext": "Kepdirjen membedakan judul KBLI dari nama subklasifikasi. Contoh KK001: judul KBLI “Pemasangan Dan Rekayasa Struktur Bangunan”, sedangkan nama subklasifikasi “Pondasi Konstruksi”.",
+      "expectedFacts": ["Tidak, keduanya berbeda.", "Untuk KK001, nama subklasifikasi adalah Pondasi Konstruksi; frasa lainnya adalah judul KBLI."],
+      "sourceRef": "docs/blueprint-sbu-review/README.md:21-23; docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:54-57",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-09",
+      "question": "Apa yang diketahui tentang kode IN011 sampai IN014 dalam pemeriksaan blueprint?",
+      "sourceContext": "Pemeriksaan menemukan empat kode IN011, IN012, IN013, dan IN014 belum tercantum dalam blueprint yang ditinjau. Register membedakan temuan pada blueprint dari katalog resmi.",
+      "expectedFacts": ["Keempat kode belum tercantum dalam blueprint yang diperiksa.", "Jangan menyimpulkan kode tersebut tidak ada dalam tabel resmi; tabel resmi memuat kelompok IN 13 kode."],
+      "sourceRef": "docs/blueprint-sbu-review/README.md:8-13; docs/blueprint-sbu-review/SUMBER_DAN_BATAS_BUKTI.md:54-57",
+      "reviewedBy": null
+    },
+    {
+      "id": "S281-10",
+      "question": "Berapa kode unik yang ada di blueprint yang diperiksa, dan apakah angka itu sama dengan jumlah seluruh kode pada tabel resmi?",
+      "sourceContext": "Blueprint yang diperiksa berisi 73 kode unik. Tabel resmi memuat 77 kode pekerjaan konstruksi dalam delapan kelompok; empat kode IN belum dicantumkan pada blueprint.",
+      "expectedFacts": ["Blueprint berisi 73 kode unik.", "Tabel resmi memuat 77 kode pekerjaan konstruksi.", "Jangan menyamakan angka blueprint dengan jumlah kode resmi."],
+      "sourceRef": "docs/blueprint-sbu-review/README.md:8-13",
+      "reviewedBy": null
+    }
+  ]
+}
