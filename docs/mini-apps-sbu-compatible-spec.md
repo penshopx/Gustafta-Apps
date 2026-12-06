@@ -56,6 +56,11 @@ Master.
 6. Unduhan PDF atau tautan berbagi tidak wajib untuk versi awal. Tautan berbagi
    publik berisiko membuka informasi perusahaan; fitur tersebut memerlukan
    kontrol akses, masa berlaku, dan persetujuan tersendiri.
+7. Nilai contoh pada layar dan funnel—misalnya “Menengah”, 11 dokumen, 2
+   pengalaman terverifikasi, kesiapan 50%, atau waktu proses di bawah 500 ms—
+   hanya ilustrasi. Jangan seed atau tampilkan sebagai hasil pengguna nyata.
+   Klaim auto-prefill dari alat publik ke formulir pengajuan juga belum terbukti
+   tersedia dan tidak boleh diasumsikan.
 
 ## Aturan bersama
 
@@ -109,6 +114,29 @@ hukum.
 - Angka modal, tenaga, nilai proyek, dan pasal sebelum sumbernya diperiksa.
 - Interpretasi kasus khusus oleh Muse.
 
+### Audit kode kalkulator pada lampiran
+
+- Batas bersebelahan tumpang tindih jika kedua ujung dianggap inklusif:
+  Rp200 juta (K1/K2), Rp500 juta (K2/K3), Rp10 miliar (K3/Menengah), dan
+  Rp50 miliar (Menengah/Besar). Sumber aturan harus menentukan batas yang tepat
+  sebelum interval dapat dipakai.
+- Teks menyebut modal Besar `> Rp50 miliar` dan tenaga ahli `>5`, tetapi objek
+  kriteria memakai `modal_min: 50_000_000_000` dan
+  `tenaga_ahli_min: 5`. Perbedaan `>` dan `>=` belum diselesaikan.
+- Form meminta tenaga terampil dan pengalaman proyek, tetapi kriteria yang
+  dikirim tidak memakainya. Contoh hasil juga menyatakan modal Rp500 juta cukup
+  untuk Menengah, padahal tabel kriteria di lampiran menyebut minimum
+  Rp10 miliar.
+- `validasiInput`, `cekKriteria`, dan `kumpulkanKekurangan` tidak disertakan,
+  sehingga validasi, perlakuan nilai kosong, dan hasil batas belum dapat
+  diperiksa.
+- Mengambil hasil pertama setelah mengurutkan aturan hanya aman jika semua
+  kriteria dan batas sudah benar serta tidak tumpang tindih. “Data tidak cukup”
+  juga tidak boleh dipakai untuk menyamarkan “tidak ada kategori yang cocok”.
+- Mockup warna hijau dan teks “Memenuhi” tidak boleh dipakai sebelum kalkulasi
+  berbasis kriteria yang ditinjau; CTA pengajuan juga harus menunjuk route
+  nyata yang telah diverifikasi.
+
 ## Mini App 2 — Checklist persiapan dokumen
 
 ### Tujuan
@@ -138,6 +166,20 @@ dipilih, menggunakan katalog referensi yang memiliki sumber dan versi.
 - “Berkas ditemukan” tidak berarti dokumen sah, lengkap, diterima, atau memenuhi
   syarat. Hindari persentase kelengkapan dan tenggat yang belum ditinjau.
 - Penyimpanan checklist pribadi bukan bagian dari versi awal.
+
+### Audit kode dan mockup checklist pada lampiran
+
+- Query menerima `subklasifikasi`, tetapi tidak memakainya dalam query utama.
+  Fungsi `getDokumenSpesifikSubklasifikasi` juga belum disediakan.
+- `pool` dan sumber `daftar_dokumen_wajib` belum terbukti tersedia. Semua baris
+  dipaksa menjadi `wajib: true`, sedangkan catatan audit diterapkan dengan
+  aturan generik; keduanya perlu berasal dari katalog yang ditinjau.
+- Penggabungan daftar tidak menghapus duplikasi sebelum menghitung
+  `total_dokumen`. Kategori, status wajib, dan jumlah 11 pada mockup tidak
+  boleh dianggap sebagai data aturan.
+- Dropdown KBLI dan CTA `/portal/sbu/ajukan` belum dibuktikan tersambung ke
+  katalog atau route yang aktif. Jangan mengirim parameter atau link seolah
+  alurnya sudah tersedia.
 
 ## Mini App 3 — Pengingat masa berlaku SBU
 
@@ -189,6 +231,14 @@ dipakai sebagai rancangan siap implementasi:
 - Handler contoh tidak menangani tanggal kosong/tidak valid atau kegagalan
   sumber. Respons harus membedakan data yang belum tercatat dari kegagalan
   membaca sumber tanpa mengarang status.
+- `generateRencanaAksi` membentuk tanggal habis dari waktu sekarang ditambah
+  `sisaHari`, memakai batas H-60/H-30/H-20/H-15 yang tidak memiliki sumber
+  disetujui, dan hanya memeriksa `laporanKeuangan`; parameter `pengalaman` tidak
+  dipakai. Gunakan tanggal asli Data Master saja untuk pengingat kalender.
+- Mockup menyebut H-10, sementara contoh kode lain menyebut H-15. Nilai itu
+  bertentangan dan tidak boleh dipakai sebagai tenggat.
+- Nomor SBU, jumlah pengalaman, dokumen yang ditemukan, dan persentase pada
+  mockup bukan data akun nyata. Jangan tampilkan atau seed sebagai fakta.
 
 ## Peran Muse
 
@@ -200,6 +250,11 @@ penjelasan bahasa alami:
   publik yang telah ditinjau; jangan mengirim data perusahaan atau dokumen.
 - Jawaban model tidak menjadi sumber aturan dan tidak boleh mengubah hasil
   kalkulasi.
+- Helper fallback generik pada lampiran menangkap kegagalan Muse lalu
+  mengembalikan hasil database tanpa memastikan sumber, bentuk, dan arti
+  hasilnya setara. Jangan fallback diam-diam; kegagalan sumber aturan harus
+  berhenti dengan pesan data tidak tersedia. Log juga tidak boleh menyimpan
+  prompt, data input pribadi, atau isi jawaban.
 - Pemilihan provider, mode pemrosesan, privasi, retensi, dan biaya memerlukan
   keputusan terpisah. Jangan menambahkan panggilan API langsung ke Muse atau
   memakai API key di browser.
