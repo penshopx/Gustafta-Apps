@@ -1,0 +1,100 @@
+# Rancangan Integrasi Meta Muse yang Aman
+
+## Tujuan
+
+Menguji Meta Model API sebagai opsi model untuk Gustafta tanpa mengganti model aktif, mengubah perilaku pengguna, atau menyentuh database aplikasi. Rancangan ini belum mengaktifkan provider, menambahkan secret, atau mengirim data ke Meta.
+
+## Temuan pada aplikasi saat ini
+
+- Chat non-stream dan streaming mempertahankan satu jalur utama di `POST /api/messages` dan `POST /api/messages/stream`. Keduanya menjalankan pemeriksaan akses dan kuota, membangun prompt, serta mengambil konteks RAG sebelum memanggil model.
+- `server/lib/model-router.ts` memiliki fallback untuk OpenAI, DeepSeek, Qwen, dan Gemini pada sebagian fungsi. Router menyediakan mode non-stream dan streaming.
+- Tidak semua fitur AI memakai router tersebut. Sebagian endpoint dan chat memakai percabangan provider langsung berdasarkan `agent.aiModel`.
+- Daftar model agen di `shared/schema.ts` belum mencantumkan model Muse. Pilot tidak boleh mengubah daftar model atau menyimpan pilihan provider baru ke database.
+- Lingkungan development saat ini berisiko berbagi database dengan production. Memakai endpoint chat biasa untuk uji dapat menyimpan pesan, memakai kuota, atau memuat konteks pengguna. Karena itu, jangan menjalankan uji percakapan nyata melalui database tersebut.
+
+## Arsitektur sasaran
+
+```text
+Pengunjung / admin penguji
+          |
+          v
+Endpoint chat Gustafta yang sudah ada
+  autentikasi, otorisasi, kuota, prompt, RAG
+          |
+          v
+Pemilih model khusus pilot (server-side, allowlist)
+          |                              |
+          | pilot aktif untuk Claw uji   | selain pilot / flag mati
+          v                              v
+Meta Model API                    Jalur provider Gustafta sekarang
+          |
+          +---- gagal sebelum jawaban mulai ----> fallback ke jalur sekarang
+```
+
+Provider Muse berada di belakang backend Gustafta. Browser tidak pernah menerima API key atau memanggil Meta secara langsung. Identitas Claw uji ditentukan oleh konfigurasi server yang eksplisit; jangan menerima nama provider atau base URL arbitrer dari body permintaan.
+
+## Isolasi pilot
+
+1. **Tahap tanpa API nyata:** uji adapter memakai mock HTTP dan prompt sintetis. Tidak ada secret dan tidak ada database yang disentuh.
+2. **Tahap staging terisolasi:** setelah tersedia database development yang benar-benar terpisah, pasang secret khusus development dan gunakan satu Claw uji internal dengan sumber publik/sintetis saja.
+3. **Tahap canary internal:** hanya akun admin yang dapat memakai Claw uji. Semua Claw lain tetap pada provider sekarang.
+4. **Perluasan:** hanya setelah hasil uji disetujui, melalui perubahan dan persetujuan terpisah. Tidak ada perpindahan otomatis ke pelanggan.
+
+Karena database development/production belum boleh diasumsikan terpisah, tahap kedua dan seterusnya belum aman dijalankan pada lingkungan sekarang.
+
+## Konfigurasi dan rahasia
+
+- Gunakan secret server-only bernama khusus, misalnya `META_MODEL_API_KEY`; nama tersebut hanya konvensi usulan dan tidak menyatakan format key Meta.
+- Gunakan nilai base URL resmi yang diverifikasi dari dokumentasi Meta: `https://api.meta.ai/v1`. Jangan izinkan pengguna mengubah URL ini.
+- Gunakan model ID yang diizinkan eksplisit, misalnya `muse-spark-1.3` untuk pilot; jangan mengambil nama model dari permintaan publik.
+- Sakelar pilot harus nonaktif secara default. Jika sakelar mati, kode menjalankan persis provider dan urutan fallback yang berlaku sekarang.
+- Jangan memakai field `customApiKey` milik agen untuk key bersama. Key penyedia platform tidak boleh disimpan dalam database atau ditampilkan di panel agen.
+- Jangan memasang secret di environment `shared` atau `production` untuk pilot. Jangan meminta atau mengirim key melalui percakapan.
+
+## Data dan privasi
+
+- Gunakan **Standard mode**. Jangan gunakan Contributor mode karena dokumentasi Meta menyatakan konten dapat dipakai untuk melatih model.
+- Standard mode bukan pengganti pemeriksaan kebijakan retensi, pemrosesan, dan lokasi data Meta. Selesaikan peninjauan ketentuan tersebut sebelum data pelanggan dikirim.
+- Pilot hanya memakai prompt dan sumber publik/sintetis. Jangan memasukkan data Ruang Simpan, Project Brain, informasi pribadi, dokumen pelanggan, atau tender yang tidak publik.
+- Otorisasi, kuota, batas akses, perakitan prompt, dan RAG tetap dikuasai server Gustafta. RAG serta embedding yang sudah berjalan tidak otomatis diganti oleh provider teks.
+- Log hanya mencatat provider, model, status, waktu respons, jumlah token, dan kategori error. Jangan log API key, prompt, dokumen, percakapan, atau isi jawaban.
+
+## Fallback dan streaming
+
+- Jalur default pelanggan tidak memasukkan Muse ke rantai fallback selama pilot.
+- Untuk Claw uji non-stream, kegagalan jaringan, timeout, atau gangguan provider sebelum jawaban tersedia boleh jatuh kembali ke provider Gustafta yang sudah digunakan Claw tersebut. Catat fallback tanpa menyimpan isi pesan.
+- Kesalahan konfigurasi, model tidak dikenal, atau permintaan tidak valid harus terlihat sebagai kegagalan pilot yang jelas; jangan diam-diam mengubah model dan menyatakan uji berhasil.
+- Mulai dengan non-stream pada lingkungan staging. Sebelum streaming diaktifkan, buktikan kompatibilitas format SSE dan pembatalan saat klien terputus.
+- Router streaming saat ini dapat meneruskan potongan yang sudah dikirim lalu menambahkan respons provider fallback jika stream putus. Untuk pilot Muse, jangan menggabungkan dua jawaban seperti itu. Pilih salah satu: buffer jawaban pilot sampai selesai sebelum dikirim, atau kirim kejadian error yang dapat dicoba ulang setelah potongan pertama; jangan memulai jawaban kedua di tengah respons pertama.
+
+## Evaluasi dan kriteria lulus
+
+Bandingkan model aktif dengan Muse memakai sekurangnya 20 pertanyaan SBUClaw yang telah ditinjau manusia. Gunakan sumber publik yang sama, prompt/RAG yang sama, dan nilai secara berdampingan:
+
+- ketepatan aturan dan kesesuaian dengan sumber;
+- pengakuan saat bukti tidak tersedia, bukan mengarang;
+- bahasa Indonesia, istilah teknis, dan konsistensi;
+- waktu respons, timeout, rate limit, serta keberhasilan fallback;
+- format streaming dan penghentian saat klien membatalkan;
+- input/output/cache token dan perkiraan biaya dari pemakaian yang benar-benar terukur.
+
+Pilot lulus hanya jika tidak ada kebocoran data atau perubahan perilaku di luar Claw uji, semua hasil bisa dilacak tanpa isi prompt, dan pemilik proyek menyetujui mutu, biaya, serta latensinya.
+
+## Rollback
+
+Matikan sakelar pilot atau hapus allowlist Claw; provider default, prompt, database, dan data pengguna tidak perlu diubah. Jika key pernah terpasang, cabut melalui portal Meta dan hapus dari secret development. Jangan publish atau mengaktifkan untuk pelanggan sebagai bagian dari rollback/pilot ini.
+
+## Keputusan yang belum dibuat
+
+- Claw internal mana yang akan dijadikan pilot.
+- Akun/lingkungan development dengan database terpisah yang akan dipakai.
+- Secret Meta sudah dibuat atau belum dan apakah pemakaian API diizinkan.
+- Ambang mutu, latensi, dan biaya yang dianggap layak untuk melanjutkan.
+
+## Rujukan resmi Meta
+
+- [Meta Model API](https://dev.meta.ai/products/meta-model-api/)
+- [Meta Model API docs](https://dev.meta.ai/docs/)
+- [Muse Spark](https://dev.meta.ai/docs/muse-spark)
+- [Muse Wonder](https://dev.meta.ai/docs/muse-wonder)
+- [Harga dan batas penggunaan](https://dev.meta.ai/docs/pricing-rate-limits)
