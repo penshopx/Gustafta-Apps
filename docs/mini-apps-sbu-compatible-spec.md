@@ -100,6 +100,42 @@ route, autentikasi, cache, atau layanan eksternalnya sudah tersedia.
 - Estimasi sepuluh hari kerja adalah perkiraan penulis lampiran, bukan komitmen
   jadwal atau bukti kesiapan implementasi.
 
+## Audit wireframe visual Mini Apps
+
+- Palet pada wireframe menetapkan teks putih di atas oranye `#F97316` dan
+  `#EA580C`, tetapi kontrasnya masing-masing hanya 2,80:1 dan 3,56:1. Hint
+  `#9CA3AF` di atas putih hanya 2,54:1. Nilai ini tidak memenuhi target 4,5:1
+  yang ditulis wireframe sendiri. Jangan gunakan pasangan tersebut untuk teks
+  biasa; pilih kombinasi foreground/background yang lulus pemeriksaan kontras.
+- Oranye sebagai warna dominan juga berbeda dari arah visual yang diinginkan
+  untuk halaman pengguna: dasar gelap/hitam dengan biru muda berkontras tinggi.
+  Jangan mengunci palet ini sebagai design system seluruh Gustafta; review
+  terhadap token dan identitas produk yang berlaku terlebih dahulu.
+- Wireframe kalkulator mengulang angka, skor 100%, rekomendasi K3/Menengah,
+  klaim “memenuhi/tidak memenuhi”, dan tautan unduhan PDF. Itu data ilustrasi,
+  bukan keluaran yang boleh ditampilkan sebelum aturan resmi diverifikasi;
+  PDF juga belum termasuk versi awal.
+- Wireframe checklist menampilkan kesiapan 45%, 5 dari 11 berkas “sudah siap”,
+  serta daftar berkas seolah ditemukan. Checkbox lokal tidak memeriksa Ruang
+  Simpan. Jangan menampilkan persentase, status berkas, atau jumlah dokumen
+  seolah bersumber dari akun/katalog nyata.
+- Wireframe simulator menampilkan status “bisa diajukan/mendesak/habis”, angka
+  ambang 60/30/0 hari, rencana H-30/H-20/H-10, dan reminder H-30/H-14/H-7.
+  Klaim bahwa pengguna tidak bisa ikut tender, harus mengajukan baru, atau
+  kontrak berjalan akan bermasalah juga belum didukung sumber yang disetujui.
+  Gunakan hanya tanggal Data Master sebagai catatan, tanpa status hukum,
+  persentase kesiapan, tenggat, atau rekomendasi pengajuan.
+- Reminder email/WhatsApp memerlukan persetujuan penerima, aturan berhenti,
+  sumber tanggal yang sah, serta integrasi pengiriman yang disetujui. Ini bukan
+  bagian dari wireframe versi awal dan tidak boleh dijadwalkan atau dikirim.
+- Bagian Brain Proyek memperluas ruang lingkup ke data proyek, dokumen kontrak,
+  hasil Bedah Dokumen, pengingat SKK/asuransi, dan aksi hapus. Itu bukan bagian
+  dari tiga Mini Apps SBU; setiap tampilan perlu akses per pemilik, sumber data,
+  dan alur penghapusan yang dirancang terpisah. Contoh nama, progres, isi
+  ringkasan, poin kritis, tanggal, dan tenggat tidak boleh dianggap data nyata.
+- Wireframe responsif/mobile tidak menjadi pekerjaan implementasi sekarang:
+  prioritas proyek tetap desktop/web dan pekerjaan mobile masih ditunda.
+
 ## Aturan bersama
 
 - **Asal data harus terlihat.** Bedakan catatan Data Master pribadi dengan
