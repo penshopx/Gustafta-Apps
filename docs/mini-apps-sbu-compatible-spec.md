@@ -1,0 +1,220 @@
+# Rancangan Mini Apps SBU yang Kompatibel dengan Gustafta
+
+## Status dan batas pekerjaan
+
+Rancangan saja. Dokumen ini tidak mengubah kode, skema, data, provider AI,
+workflow, atau deployment. Tidak ada SQL atau panggilan ke Muse yang dijalankan.
+
+Dokumen ini mengoreksi dua lampiran adopsi Mini Apps SBU berdasarkan arsitektur
+Gustafta yang ada dan keputusan bahwa status SBU pribadi bersumber dari Data
+Master.
+
+## Keputusan rancangan
+
+- Tiga alat SBU tidak memerlukan Muse untuk menghitung kriteria, membuat
+  checklist, atau menghitung selisih tanggal. Perhitungan harus deterministik
+  dan bersumber dari aturan atau catatan yang dapat diperiksa.
+- Jangan memakai model untuk menetapkan kualifikasi, kelengkapan hukum,
+  kelayakan perpanjangan, atau tenggat resmi.
+- Untuk alat yang menghadap langsung ke pengguna, gunakan pola halaman alat
+  Gustafta yang sudah ada. Jangan menganggap `mini_apps` sebagai katalog alat
+  mandiri: tabel tersebut mewajibkan `agentId` dan runner AI yang ada berpusat
+  pada Project Brain.
+- Jika kelak mini apps ini harus menjadi Mini Apps yang melekat pada agen,
+  dukungan runner untuk jenis alat dan batas aksesnya harus dirancang serta
+  disetujui terpisah. Tipe `checklist` dan `calculator` belum dapat dijalankan
+  melalui `/api/mini-app/:id/run`.
+- Jangan membuat tabel baru atau memakai nama tabel contoh dari lampiran.
+  `docs/sbu-data-master-schema-target.md` tetap menjadi acuan rancangan Data
+  Master; istilah tabel referensi di dalamnya bersifat konseptual sampai ada
+  keputusan migrasi tersendiri.
+- Tidak ada data pribadi atau dokumen pengguna yang dikirim ke provider AI
+  dalam rancangan ini. Integrasi provider memerlukan persetujuan dan tinjauan
+  pemrosesan data tersendiri.
+
+## Batas terhadap rancangan awal
+
+1. Lampiran pertama menyebut Muse sebagai “otak” semua Mini Apps, tetapi
+   elaborasi berikutnya menyarankan kalkulator dan checklist tanpa Muse.
+   Rancangan ini memilih proses deterministik untuk ketiga alat SBU.
+2. Contoh kualifikasi tidak konsisten: satu contoh menyebut Menengah dengan
+   modal Rp500 juta, sementara tabel kriteria di lampiran menyatakan modal
+   Menengah mulai Rp10 miliar. Batas nilai dan jumlah tenaga pada contoh juga
+   perlu ditinjau terhadap sumber resmi yang berlaku. Tidak ada angka tersebut
+   yang boleh dijadikan aturan aplikasi sebelum tinjauan sumber.
+3. `daftar_dokumen_wajib`, `cari_subklasifikasi`, dan
+   `cek_masa_berlaku_sbu_backend` dari lampiran tidak ditemukan sebagai sumber
+   atau helper yang dapat digunakan di kode saat ini. Jangan membuat klaim bahwa
+   fungsi itu sudah tersedia.
+4. Contoh `sbu`, `pengajuan_sbu`, `pengalaman_kerja`, dan endpoint JWT terpisah
+   bukan representasi struktur akun Gustafta. Jangan membuat salinan Portal,
+   login kedua, atau menerima `user_id` dari browser/model.
+5. Persentase kelengkapan, syarat pengalaman, tenggat H-30/H-20/H-15, status
+   “Bisa diajukan”, klaim resmi, dan target konversi dalam lampiran belum
+   didukung sumber terverifikasi. Hapus dari versi awal atau tandai belum
+   tersedia.
+6. Unduhan PDF atau tautan berbagi tidak wajib untuk versi awal. Tautan berbagi
+   publik berisiko membuka informasi perusahaan; fitur tersebut memerlukan
+   kontrol akses, masa berlaku, dan persetujuan tersendiri.
+
+## Aturan bersama
+
+- **Asal data harus terlihat.** Bedakan catatan Data Master pribadi dengan
+  referensi peraturan yang telah ditinjau. Catatan Data Master bukan verifikasi
+  langsung dari Portal SBU, SIJK, OSS, atau LPJK.
+- **Jangan menyimpulkan data yang kosong.** Tanggal, status, dokumen, atau
+  persyaratan yang tidak tersedia harus ditampilkan sebagai “belum tersedia”
+  atau “belum cukup data”.
+- **Identitas berasal dari sesi.** Alat personal membaca akun dari sesi
+  terautentikasi di backend. `user_id` bukan field input dari pengguna, prompt,
+  atau tool call model.
+- **Baca-saja untuk tahap awal.** Alat tidak mengajukan permohonan, mengubah
+  status SBU, menandai dokumen sah, mengunggah berkas, atau menghapus data.
+- **Sumber yang belum disahkan gagal tertutup.** Jika versi aturan yang sesuai
+  belum tersedia, jangan gunakan tabel contoh, angka dari prompt, atau fallback
+  model untuk menghasilkan jawaban seolah-olah resmi.
+- **Simpan seminimal mungkin.** Form kalkulator publik tidak disimpan. Checklist
+  hanya disimpan jika ada persetujuan produk dan autentikasi yang sesuai.
+
+## Mini App 1 — Perkiraan kecocokan kualifikasi
+
+### Tujuan
+
+Memberi perkiraan awal berdasarkan masukan pengguna dan versi kriteria yang
+telah ditinjau. Hasil bukan penetapan kualifikasi, keputusan LSBU, atau nasihat
+hukum.
+
+### Input dan proses
+
+- Bidang input ditentukan hanya dari kriteria resmi yang telah diverifikasi;
+  jangan mengunci field atau angka yang belum dipastikan.
+- Validasi tipe, rentang, nilai kosong, serta batas antarjenjang di backend.
+- Mesin aturan deterministik membandingkan input dengan satu versi kriteria.
+- Bila sumber atau input tidak cukup, hasilnya “Belum cukup data”; jangan
+  meminta Muse memilih jenjang.
+- Jangan menyimpan input atau mengirimkannya ke provider AI secara bawaan.
+
+### Hasil
+
+- Perkiraan kecocokan atau “Belum cukup data”.
+- Syarat yang belum dapat dicocokkan, tanpa menyebutnya sebagai pelanggaran.
+- Asal dan versi kriteria beserta tanggal tinjau.
+- Penjelasan bahwa hasil bersifat indikatif dan perlu verifikasi pada proses
+  resmi.
+
+### Yang tidak termasuk
+
+- Rekomendasi naik jenjang, strategi perubahan badan usaha, atau putusan
+  “memenuhi/tidak memenuhi” yang mengikat.
+- Angka modal, tenaga, nilai proyek, dan pasal sebelum sumbernya diperiksa.
+- Interpretasi kasus khusus oleh Muse.
+
+## Mini App 2 — Checklist persiapan dokumen
+
+### Tujuan
+
+Menampilkan daftar persiapan berdasarkan jenis permohonan dan kriteria yang
+dipilih, menggunakan katalog referensi yang memiliki sumber dan versi.
+
+### Sumber dan proses
+
+- Belum ada tabel aplikasi `daftar_dokumen_wajib` yang terverifikasi. Sumber
+  persyaratan harus ditetapkan dan ditinjau sebelum alat ini dianggap siap.
+- Katalog referensi harus membedakan jenis permohonan, cakupan kualifikasi,
+  subklasifikasi bila relevan, sumber aturan, tanggal berlaku, serta tanggal
+  tinjau.
+- Tanpa katalog yang cocok dan masih berlaku, tampilkan bahwa checklist belum
+  tersedia untuk kombinasi tersebut.
+- Tidak menggunakan Muse untuk membuat atau melengkapi daftar dokumen.
+
+### Perilaku checklist
+
+- Versi publik hanya menampilkan daftar persiapan umum; tidak membaca berkas
+  akun.
+- Untuk pengguna login, pencocokan berkas hanya menggunakan ID berkas Ruang
+  Simpan dan pemeriksaan kepemilikan di backend.
+- Status yang diperbolehkan: `belum_diperiksa`, `berkas_ditemukan`,
+  `belum_ditemukan`, atau `perlu_tinjauan_pengguna`.
+- “Berkas ditemukan” tidak berarti dokumen sah, lengkap, diterima, atau memenuhi
+  syarat. Hindari persentase kelengkapan dan tenggat yang belum ditinjau.
+- Penyimpanan checklist pribadi bukan bagian dari versi awal.
+
+## Mini App 3 — Pengingat masa berlaku SBU
+
+### Tujuan
+
+Menampilkan catatan masa berlaku SBU yang tersimpan di Data Master dan
+pengingat kalender sederhana. Alat ini tidak menentukan kesiapan atau hak
+pengguna untuk memperpanjang SBU.
+
+### Sumber dan akses
+
+- Baca data perusahaan dari `bujk_data` milik akun yang sedang login, sesuai
+  acuan `docs/sbu-data-master-schema-target.md`.
+- Backend memperoleh identitas dari sesi dan membatasi query ke pemilik data.
+- Gunakan hanya tanggal `masaBerlakuSbu` yang ada dan lolos validasi.
+- Jangan mencari data dari Portal atau membuat salinan tabel status/pengajuan.
+
+### Hasil
+
+- Tampilkan tanggal masa berlaku yang tercatat, selisih hari kalender pada
+  tanggal pemeriksaan, dan waktu pembaruan catatan Data Master bila tersedia.
+- Beri label jelas: “Catatan Data Master — bukan verifikasi status resmi”.
+- Jika tanggal kosong atau tidak valid, sampaikan bahwa catatan belum cukup.
+- Gunakan satu aturan zona waktu tanggal yang konsisten; jangan menghitung
+  tanggal baru dengan menambahkan `sisaHari` ke waktu saat ini.
+- Tidak menampilkan status “Bisa diajukan”, “Mendesak”, atau “Terlambat” dan
+  tidak memberi syarat pengalaman/dokumen tanpa sumber yang disetujui.
+
+## Peran Muse
+
+Muse tidak dipakai pada versi awal tiga alat ini. Bila kelak ada kebutuhan
+penjelasan bahasa alami:
+
+- Logika dan angka tetap dihitung backend sebelum teks penjelasan dibuat.
+- Model hanya boleh menerima hasil minimum yang sudah dihitung dan sumber
+  publik yang telah ditinjau; jangan mengirim data perusahaan atau dokumen.
+- Jawaban model tidak menjadi sumber aturan dan tidak boleh mengubah hasil
+  kalkulasi.
+- Pemilihan provider, mode pemrosesan, privasi, retensi, dan biaya memerlukan
+  keputusan terpisah. Jangan menambahkan panggilan API langsung ke Muse atau
+  memakai API key di browser.
+
+## Prioritas yang disarankan
+
+1. **Pengingat masa berlaku** — paling sempit; hanya memerlukan tanggal Data
+   Master yang tervalidasi dan sesi pengguna. Tidak menyatakan kelayakan
+   perpanjangan.
+2. **Checklist umum** — lanjut setelah sumber persyaratan resmi dan versinya
+   ditinjau. Mulai dari tampilan umum tanpa penyimpanan akun.
+3. **Perkiraan kualifikasi** — terakhir, setelah seluruh kriteria, nilai batas,
+   definisi input, dan sumber resmi mendapat tinjauan ahli.
+
+Urutan ini tidak mengesahkan implementasi atau migrasi. Setiap tahap memerlukan
+permintaan kerja tersendiri.
+
+## Kriteria penerimaan sebelum implementasi
+
+- Setiap klaim aturan mempunyai sumber dan versi yang sudah ditinjau.
+- Uji batas angka, tanggal kosong/tidak valid, serta aturan yang belum tersedia
+  mengembalikan hasil aman dan tidak ditebak.
+- Uji akses lintas akun membuktikan data Data Master dan berkas Ruang Simpan
+  tidak dapat dibaca oleh akun lain.
+- Hasil membedakan catatan pribadi dari verifikasi resmi.
+- Tidak ada panggilan model, penyimpanan input kalkulator, tautan berbagi publik,
+  perubahan SBU, atau tindakan pengajuan tanpa persetujuan eksplisit.
+- Bila fitur dikaitkan ke `mini_apps`, jenis dan runner-nya sudah disetujui
+  terpisah; jangan mengandalkan runner Project Brain untuk alat SBU.
+
+## Acuan yang diperiksa
+
+- `shared/schema.ts` — `miniAppTypeSchema`, tabel `mini_apps`,
+  `mini_app_results`, dan `bujk_data`.
+- `server/routes.ts` — route Mini Apps, runner AI terlindungi, dan generator
+  dokumen publik.
+- `client/src/components/panels/mini-apps-panel.tsx` — jenis dan konfigurasi
+  Mini Apps yang tersedia.
+- `docs/sbu-data-master-schema-target.md` — keputusan sumber Data Master,
+  batas data, dan katalog referensi konseptual.
+- `docs/meta-muse-integration-architecture.md` — batas provider dan kontrak
+  status SBU pribadi.
