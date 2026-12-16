@@ -366,7 +366,7 @@ Silakan langsung mulai:
 • Akses 131 Hub Orchestrator siap pakai
 • Upload knowledge base (7 tipe dokumen)
 • Embed chatbot di website Anda
-• 45 Mini Apps produktivitas
+• Mini Apps produktivitas
 
 📖 Panduan langkah-demi-langkah: ${appUrl}/welcome
 

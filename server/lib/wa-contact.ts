@@ -1,15 +1,10 @@
 /**
- * WA Contact number persistence — load/save/get helpers + admin handler factory.
+ * WA contact persistence — fresh DB reads and admin handler factory.
  *
  * Extracted from routes.ts so they can be unit/integration tested independently.
  *
- * Runtime flow:
- *   1. At startup, `loadWaContactFromDb()` is called and the result is stored in
- *      `_cachedWaContact` (an in-process cache).
- *   2. GET /api/config/contact calls `getWaContact()` — returns the cache or fallbacks.
- *   3. POST /api/admin/contact uses `makeAdminContactHandler()` — normalises digits,
- *      validates length, calls `saveWaContactToDb()`, and refreshes the in-process cache
- *      so the very next GET sees the new values without a redeploy.
+ * Every reader uses `loadWaContactFromDb()` so every server instance sees the
+ * same DB-backed configuration. Missing or partial rows fail closed.
  *
  * The DB keys are:  system_config.key = "wa_contact_primary" | "wa_contact_secondary"
  */
@@ -19,32 +14,16 @@ import { systemConfig } from "../../shared/schema";
 import { inArray } from "drizzle-orm";
 import type { RequestHandler } from "express";
 
-export const WA_CONTACT_DEFAULTS = {
-  primary: process.env.WA_CONTACT_PRIMARY || "6281287941900",
-  secondary: process.env.WA_CONTACT_SECONDARY || "6282299417818",
-};
-
-// Module-level in-process cache — null until first load or first admin save.
-let _cachedWaContact: { primary: string; secondary: string } | null = null;
-
-/** Read both config rows from the DB. Returns null if neither key exists yet. */
+/** Read both config rows from DB. Missing, partial, or invalid config returns null. */
 export async function loadWaContactFromDb(): Promise<{ primary: string; secondary: string } | null> {
-  try {
-    const rows = await db.select().from(systemConfig)
-      .where(inArray(systemConfig.key, ["wa_contact_primary", "wa_contact_secondary"]));
-    const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    const primary = map["wa_contact_primary"];
-    const secondary = map["wa_contact_secondary"];
-    if (!primary && !secondary) return null;
-    return {
-      primary: primary || WA_CONTACT_DEFAULTS.primary,
-      secondary: secondary || WA_CONTACT_DEFAULTS.secondary,
-    };
-  } catch { return null; }
+  const rows = await db.select().from(systemConfig)
+    .where(inArray(systemConfig.key, ["wa_contact_primary", "wa_contact_secondary"]));
+  const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return resolveWaContactConfig(map["wa_contact_primary"], map["wa_contact_secondary"]);
 }
 
 /**
- * Upsert both numbers into system_config AND refresh the in-process cache.
+ * Upsert both numbers into system_config.
  * Errors propagate — the caller must return non-2xx on failure.
  */
 export async function saveWaContactToDb(primary: string, secondary: string): Promise<void> {
@@ -52,17 +31,6 @@ export async function saveWaContactToDb(primary: string, secondary: string): Pro
     .onConflictDoUpdate({ target: systemConfig.key, set: { value: primary, updatedAt: new Date() } });
   await db.insert(systemConfig).values({ key: "wa_contact_secondary", value: secondary })
     .onConflictDoUpdate({ target: systemConfig.key, set: { value: secondary, updatedAt: new Date() } });
-  _cachedWaContact = { primary, secondary };
-}
-
-/** Return current cached numbers or module-level defaults. Never throws. */
-export function getWaContact(): { primary: string; secondary: string } {
-  return _cachedWaContact || WA_CONTACT_DEFAULTS;
-}
-
-/** Seed the in-process cache (called at startup after `loadWaContactFromDb`). */
-export function setWaContactCache(value: { primary: string; secondary: string } | null): void {
-  _cachedWaContact = value;
 }
 
 /**
@@ -71,6 +39,13 @@ export function setWaContactCache(value: { primary: string; secondary: string } 
  */
 export function normalizeContactNumber(raw: string): string {
   return String(raw).replace(/\D/g, "");
+}
+
+export function resolveWaContactConfig(primaryValue: unknown, secondaryValue: unknown) {
+  const primary = normalizeContactNumber(String(primaryValue ?? ""));
+  const secondary = normalizeContactNumber(String(secondaryValue ?? ""));
+  if (!/^\d{8,20}$/.test(primary) || !/^\d{8,20}$/.test(secondary)) return null;
+  return { primary, secondary };
 }
 
 /**
@@ -89,13 +64,13 @@ export function makeAdminContactHandler(
     }
     const cleanPrimary = normalizeContactNumber(primary);
     const cleanSecondary = normalizeContactNumber(secondary);
-    if (cleanPrimary.length < 8 || cleanSecondary.length < 8) {
+    if (!/^\d{8,20}$/.test(cleanPrimary) || !/^\d{8,20}$/.test(cleanSecondary)) {
       return res.status(400).json({ error: "Nomor tidak valid (minimal 8 digit)" });
     }
     try {
       await save(cleanPrimary, cleanSecondary);
     } catch (err: any) {
-      console.error("[admin/contact] DB write failed:", err);
+      console.error("[admin/contact] DB write failed.");
       return res.status(500).json({ error: "Gagal menyimpan nomor ke database. Coba lagi." });
     }
     return res.json({ ok: true, primary: cleanPrimary, secondary: cleanSecondary });

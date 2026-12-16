@@ -72,11 +72,14 @@ import {
   ScalevVariantValidationError,
   type SubscriptionPlanKey,
 } from "./lib/scalev";
+import { hostingCheckoutIssue, platformPlanCheckoutIssue } from "./lib/checkout-safety";
+import { logScalevWebhook } from "./lib/scalev-webhook-logging";
 import {
   paymentOrigin, readPaymentLinks, planPaymentLinkMigration,
   applyPaymentLinkMigration, PaymentLinksChangedError,
 } from "./lib/payment-url-migration";
 import { isAuthenticated, invalidateUserActiveCache } from "./replit_integrations/auth";
+import { registerSubscriptionUserRoute } from "./lib/subscription-user-route";
 import { isAgentQuotaAdmin, withAgentCreationQuota } from "./lib/agent-quota";
 import { registerBlueprintEngineRoutes } from "./blueprint-engine-routes";
 import { registerOrganizationEngineRoutes } from "./organization-engine-routes";
@@ -1553,8 +1556,6 @@ async function saveProdUrlToDb(url: string): Promise<void> {
 import {
   loadWaContactFromDb,
   saveWaContactToDb,
-  getWaContact,
-  setWaContactCache,
   makeAdminContactHandler,
 } from "./lib/wa-contact";
 
@@ -1664,12 +1665,6 @@ export async function registerRoutes(
           setCachedProdUrl(dbUrl);
           console.log(`[startup] Production URL loaded from DB: ${dbUrl}`);
         }
-      }
-      // Load WA contact numbers from DB (admin may have rotated them)
-      const waContact = await loadWaContactFromDb();
-      if (waContact) {
-        setWaContactCache(waContact);
-        console.log(`[startup] WA contact numbers loaded from DB: ${waContact.primary} / ${waContact.secondary}`);
       }
     } catch { /* non-critical */ }
   })();
@@ -8150,7 +8145,11 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   // Get analytics summary for an agent
   app.get("/api/analytics/:agentId/summary", isAuthenticated, async (req, res) => {
     try {
-      const summary = await storage.getAnalyticsSummary(req.params.agentId as string);
+      const agent = await storage.getAgent(req.params.agentId as string);
+      if (!agent) return res.status(404).json({ error: "Agent not found" });
+      const access = await assertOwnerOrAdminAgent(req, agent);
+      if (!access.ok) return res.status(access.status || 403).json({ error: "Forbidden" });
+      const summary = await storage.getAnalyticsSummary(String(agent.id));
       res.json(summary);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch analytics" });
@@ -8158,9 +8157,13 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   });
 
   // Get all analytics for an agent
-  app.get("/api/analytics/:agentId", async (req, res) => {
+  app.get("/api/analytics/:agentId", isAuthenticated, async (req, res) => {
     try {
-      const analytics = await storage.getAnalytics(req.params.agentId as string);
+      const agent = await storage.getAgent(req.params.agentId as string);
+      if (!agent) return res.status(404).json({ error: "Agent not found" });
+      const access = await assertOwnerOrAdminAgent(req, agent);
+      if (!access.ok) return res.status(access.status || 403).json({ error: "Forbidden" });
+      const analytics = await storage.getAnalytics(String(agent.id));
       res.json(analytics);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch analytics" });
@@ -8172,15 +8175,19 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   // GET /api/subscriptions/my — current user's active plan + feature access
   app.get("/api/subscriptions/my", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || "";
+      const userId = req.authenticatedUserId || req.user?.claims?.sub || "";
       const { resolvePlan, LEGACY_PLAN_MAP, PLAN_CONFIGS } = await import("@shared/feature-plans");
 
-      // Superadmin & admin get enterprise plan automatically
-      const role = await getDbRole(req);
+      // Admin access is separate from a customer subscription. Keep enterprise
+      // feature capabilities for the admin UI, but do not claim the account
+      // purchased an Enterprise plan.
+      const role = await getDbRole(req, userId);
       if (role === "superadmin" || role === "admin") {
         return res.json({
-          plan: "enterprise",
-          status: "active",
+          plan: null,
+          status: "admin_access",
+          adminAccess: true,
+          role,
           startDate: null,
           endDate: null,
           daysRemaining: null,
@@ -8217,11 +8224,11 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   // GET /api/subscriptions/features — shorthand feature flags for current user
   app.get("/api/subscriptions/features", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || "";
+      const userId = req.authenticatedUserId || req.user?.claims?.sub || "";
       const { resolvePlan, PLAN_CONFIGS } = await import("@shared/feature-plans");
 
       // Superadmin & admin get enterprise features automatically
-      const role = await getDbRole(req);
+      const role = await getDbRole(req, userId);
       if (role === "superadmin" || role === "admin") {
         const ep = PLAN_CONFIGS.enterprise;
         return res.json({ features: ep.features, limits: {
@@ -8230,7 +8237,7 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
           maxMiniAppTypes: ep.maxMiniAppTypes,
           maxMessagesPerMonth: ep.maxMessagesPerMonth,
           maxCustomDomains: ep.maxCustomDomains,
-        }, tier: 4, plan: "enterprise" });
+        }, tier: 4, plan: null, adminAccess: true, role });
       }
 
       const subscription = await storage.getActiveSubscription(userId);
@@ -8340,6 +8347,8 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
       const plans = Object.entries(subscriptionPlans).map(([key, value]) => ({
         id: key,
         ...value,
+        checkoutAvailable: !hostingCheckoutIssue(key),
+        checkoutIssue: hostingCheckoutIssue(key)?.code ?? null,
       }));
       res.json(plans);
     });
@@ -8358,7 +8367,7 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
     app.post("/api/subscriptions/create", isAuthenticated, async (req: any, res) => {
       try {
         const { plan } = req.body;
-        const userId = req.user?.claims?.sub || "";
+        const userId = req.authenticatedUserId || req.user?.claims?.sub || "";
 
         // Accept both legacy plan keys and new Gustafta Apps plan keys
         const GUSTAFTA_PLAN_KEYS = ["starter", "profesional", "bisnis", "enterprise"];
@@ -8370,6 +8379,15 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
 
         // New Gustafta Apps plans — save as pending, admin confirms after payment
         if (isGustaftaPlan) {
+          const issue = platformPlanCheckoutIssue(plan);
+          if (issue) {
+            return res.status(409).json({
+              error: issue.code,
+              message: issue.code === "quota_mismatch"
+                ? "Paket ini sementara belum dapat dipesan karena kuota yang ditampilkan berbeda dari batas layanan."
+                : "Paket ini sementara belum dapat dipesan karena harga final belum ditetapkan.",
+            });
+          }
           const { PLAN_CONFIGS, LEGACY_PLAN_MAP } = await import("@shared/feature-plans");
           const planConfig = PLAN_CONFIGS[plan as keyof typeof PLAN_CONFIGS];
           const now = new Date();
@@ -8390,6 +8408,15 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
 
         const selectedPlan = plan as SubscriptionPlanKey;
         const pricing = subscriptionPlans[selectedPlan];
+        const priceIssue = hostingCheckoutIssue(selectedPlan);
+        if (priceIssue) {
+          return res.status(409).json({
+            error: priceIssue.code,
+            message: priceIssue.code === "price_mismatch"
+              ? "Checkout dihentikan sementara karena harga yang ditampilkan belum cocok dengan harga server."
+              : "Checkout dihentikan sementara karena kuota pemasaran belum cocok dengan batas layanan.",
+          });
+        }
         const now = new Date();
         const endDate = new Date(now.getTime() + pricing.duration * 24 * 60 * 60 * 1000);
 
@@ -8446,7 +8473,10 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
         const waMsg = encodeURIComponent(
           `Halo, saya ingin berlangganan Gustafta ${pricing.name}.\nOrder ID: ${orderId}\nHarga: Rp ${pricing.price.toLocaleString("id-ID")}\n\nMohon info cara pembayaran.`
         );
-        const waUrl = `https://wa.me/6282299417818?text=${waMsg}`;
+        const waContact = await loadWaContactFromDb();
+        const waUrl = waContact?.primary
+          ? `https://wa.me/${waContact.primary}?text=${waMsg}`
+          : null;
 
         res.status(201).json({
           subscription,
@@ -8467,13 +8497,22 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
     // Membuat pending request; admin mengaktifkan via /api/subscriptions/activate/:id (alur yang sudah ada).
     app.post("/api/subscriptions/upgrade", isAuthenticated, async (req: any, res) => {
       try {
-        const userId = req.user?.claims?.sub || "";
+        const userId = req.authenticatedUserId || req.user?.claims?.sub || "";
         const { plan } = req.body || {};
         const { PLAN_CONFIGS, LEGACY_PLAN_MAP } = await import("@shared/feature-plans");
 
         const GUSTAFTA_PLAN_KEYS = ["starter", "profesional", "bisnis", "enterprise"];
         if (!plan || !GUSTAFTA_PLAN_KEYS.includes(plan)) {
           return res.status(400).json({ error: "invalid_plan", message: "Paket tujuan tidak valid." });
+        }
+        const checkoutIssue = platformPlanCheckoutIssue(plan);
+        if (checkoutIssue) {
+          return res.status(409).json({
+            error: checkoutIssue.code,
+            message: checkoutIssue.code === "quota_mismatch"
+              ? "Upgrade ditahan sementara karena kuota yang ditampilkan berbeda dari batas layanan."
+              : "Upgrade ditahan sementara karena harga final paket belum ditetapkan.",
+          });
         }
 
         // Admin/superadmin sudah setara enterprise — tidak ada jalur upgrade
@@ -8517,6 +8556,14 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
           });
         }
 
+        const waContact = await loadWaContactFromDb();
+        if (!waContact?.primary) {
+          return res.status(503).json({
+            error: "contact_not_configured",
+            message: "Permintaan upgrade belum dapat diproses karena kontak pembayaran belum dikonfigurasi.",
+          });
+        }
+
         // Amount = HANYA biaya bulanan tier tujuan; lisensi/setup TIDAK ditagih ulang saat upgrade.
         const orderId = `GUS-UPGRADE-${plan.toUpperCase()}-${userId.slice(0, 8)}-${Date.now()}`;
         const subscription = await storage.createSubscription({
@@ -8539,7 +8586,7 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
           `(Lisensi tidak ditagih lagi — hanya biaya bulanan)\n\n` +
           `Mohon info cara pembayaran.`
         );
-        const waUrl = `https://wa.me/6282299417818?text=${waMsg}`;
+        const waUrl = `https://wa.me/${waContact.primary}?text=${waMsg}`;
 
         return res.status(201).json({
           subscription,
@@ -8556,7 +8603,7 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
     // GET /api/subscriptions/pending — permintaan pending terbaru milik user (untuk status "menunggu konfirmasi")
     app.get("/api/subscriptions/pending", isAuthenticated, async (req: any, res) => {
       try {
-        const userId = req.user?.claims?.sub || "";
+        const userId = getSessionUserId(req);
         const pending = await storage.getLatestPendingSubscription(userId);
         res.json({ pending: pending ?? null });
       } catch (err) {
@@ -8569,7 +8616,8 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
     app.get("/api/subscriptions/check/:orderId", isAuthenticated, async (req: any, res) => {
       try {
         const { orderId } = req.params;
-        const userId = req.user?.claims?.sub || "";
+        const userId = getSessionUserId(req);
+        if (!userId) return res.status(401).json({ error: "Unauthorized" });
         const sub = await storage.getSubscriptionByOrderId(orderId);
         if (!sub || sub.userId !== userId) {
           return res.status(404).json({ error: "Order not found" });
@@ -8618,17 +8666,15 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   });
 
   // Get user's active subscription
-  app.get("/api/subscriptions/user/:userId", async (req, res) => {
-    try {
-      const subscription = await storage.getActiveSubscription(req.params.userId as string);
-      res.json(subscription);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch subscription" });
-    }
+  registerSubscriptionUserRoute(app, {
+    authenticate: isAuthenticated,
+    getAuthenticatedUserId: (req: any) => String(req.authenticatedUserId || ""),
+    getDbRole: (req: any, userId: string) => getDbRole(req, userId),
+    getActiveSubscription: (userId: string) => storage.getActiveSubscription(userId),
   });
 
   // Auto-expire subscriptions (protected - requires auth)
-  app.post("/api/subscriptions/expire-check", isAuthenticated, async (_req, res) => {
+  app.post("/api/subscriptions/expire-check", isAuthenticated, requireAdmin, async (_req, res) => {
     try {
       const expiredCount = await storage.expireSubscriptions();
       console.log(`Auto-expired ${expiredCount} subscriptions`);
@@ -8838,6 +8884,14 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
         return res.status(400).json({ error: "agentId atau productId wajib diisi" });
       }
 
+      const waContact = await loadWaContactFromDb();
+      if (!waContact?.primary) {
+        return res.status(503).json({
+          error: "contact_not_configured",
+          message: "Pemesanan belum dapat diproses karena kontak pembayaran belum dikonfigurasi.",
+        });
+      }
+
       let itemName = "";
       let itemPrice = DEFAULT_LICENSE_PRICE;
       let resolvedAgentId: number | null = null;
@@ -8930,7 +8984,7 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
       const waMsg = encodeURIComponent(
         `Halo, saya ingin memesan:\n*${itemName}*\nOrder ID: ${orderId}\nHarga: Rp ${itemPrice.toLocaleString("id-ID")}\nNama: ${name}\nEmail: ${email}\n\nMohon info cara pembayaran via Scalev.`
       );
-      const waUrl = `https://wa.me/6282299417818?text=${waMsg}`;
+      const waUrl = `https://wa.me/${waContact.primary}?text=${waMsg}`;
 
       // ── Scalev checkout otomatis ───────────────────────────────────────────
       // Prioritas 1: store_products.scalev_variant_id → /c/checkout?variant_ids=
@@ -13194,9 +13248,16 @@ Balas dengan JSON dengan struktur PERSIS ini:
   // Public: WA contact numbers — served from in-memory cache (loaded from DB at startup).
   // No HTTP cache: admin updates must be visible to the next request without waiting.
   // Client-side react-query stale-time handles the performance side (1 h in contact.ts).
-  app.get("/api/config/contact", (_req, res) => {
+  app.get("/api/config/contact", async (_req, res) => {
     res.set("Cache-Control", "no-store");
-    return res.json(getWaContact());
+    try {
+      const contact = await loadWaContactFromDb();
+      return res.json(contact
+        ? { configured: true, ...contact }
+        : { configured: false, primary: "", secondary: "" });
+    } catch {
+      return res.status(503).json({ error: "contact_unavailable" });
+    }
   });
 
   // Helper: cari agent orchestrator pakai multi-strategy (slug → ID → name keyword)
@@ -20541,11 +20602,11 @@ Return HANYA JSON berikut (tanpa penjelasan lain):
 
   // ==================== ADMIN HELPER ====================
   function getSessionUserId(req: any): string {
-    return req.user?.claims?.sub || req.user?.id || "";
+    return req.authenticatedUserId || req.user?.claims?.sub || req.user?.id || "";
   }
 
-  async function getDbRole(req: any): Promise<string> {
-    const userId = getSessionUserId(req);
+  async function getDbRole(req: any, authenticatedUserId?: string): Promise<string> {
+    const userId = authenticatedUserId || getSessionUserId(req);
     if (!userId) return "user";
     const superadminEmails = (process.env.SUPERADMIN_EMAILS || "")
       .split(",").map((s: string) => s.trim().toLowerCase()).filter(Boolean);
@@ -22181,6 +22242,13 @@ Return HANYA JSON berikut (tanpa penjelasan lain):
   // Scalev sends POST to this URL when order payment status changes.
   // Set this URL in app.scalev.id → Settings → Developers → Webhook URL
   app.post("/api/webhooks/scalev", async (req: any, res: any) => {
+    // Legacy detail logs in this handler included buyer PII and bearer URLs.
+    // Silence them locally; only allowlisted events below reach the global logger.
+    const console = {
+      log: (..._args: unknown[]) => undefined,
+      warn: (..._args: unknown[]) => undefined,
+      error: (..._args: unknown[]) => undefined,
+    };
     try {
       // Verifikasi keaslian webhook (berlapis, aman-secara-default):
       //   1. Tanda tangan HMAC-SHA256 (SCALEV_SIGNING_SECRET) atas body mentah.
@@ -22191,6 +22259,7 @@ Return HANYA JSON berikut (tanpa penjelasan lain):
       const { verifyScalevWebhookAuth } = await import("./lib/meta-capi");
       const auth = verifyScalevWebhookAuth(req.rawBody, req.headers, req.query);
       if (!auth.authorized) {
+        logScalevWebhook({ event: "auth", outcome: "rejected" });
         // Log NAMA header (bukan nilai) supaya format signature asli Scalev bisa
         // dikenali dari order pertama, tanpa membocorkan secret.
         const sigHeaderNames = Object.keys(req.headers || {})
@@ -22227,6 +22296,14 @@ Return HANYA JSON berikut (tanpa penjelasan lain):
         data.fbc || payload.fbc || customer.fbc || data.custom_fields?.fbc || data.metadata?.fbc || undefined;
       const metaEventSourceUrl: string | undefined =
         data.esu || payload.esu || data.custom_fields?.esu || data.metadata?.esu || undefined;
+
+      logScalevWebhook({
+        event: "payment",
+        status: paymentStatus,
+        amount: Number.isFinite(grossRevenue) && grossRevenue >= 0 ? grossRevenue : undefined,
+        currency: "IDR",
+        outcome: paymentStatus === "paid" ? "accepted" : "not_paid",
+      });
 
       if (!orderId) {
         return res.status(200).json({ received: true, note: "No order_id" });
@@ -23215,9 +23292,10 @@ Return HANYA JSON berikut (tanpa penjelasan lain):
 
       res.status(200).json({ received: true });
     } catch (err: any) {
+      logScalevWebhook({ event: "processing", outcome: "failed" });
       console.error("[Scalev Webhook] Error:", err?.message);
       // Always return 200 to Scalev to prevent retries for our processing errors
-      res.status(200).json({ received: true, error: err?.message });
+      res.status(200).json({ received: true, error: "processing_failed" });
     }
   });
 

@@ -11,7 +11,7 @@ interface AnalyticsPanelProps {
 }
 
 export function AnalyticsPanel({ agent }: AnalyticsPanelProps) {
-  const { data: analytics, isLoading } = useAnalyticsSummary(agent.id);
+  const { data: analytics, isLoading, isError, refetch } = useAnalyticsSummary(agent.id);
   const { toast } = useToast();
 
   const exportConversations = async (format: "json" | "csv") => {
@@ -156,6 +156,17 @@ export function AnalyticsPanel({ agent }: AnalyticsPanelProps) {
               </Card>
             ))}
           </div>
+        ) : isError ? (
+          <Card className="border-amber-500/30" role="alert">
+            <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+              <BarChart3 className="h-8 w-8 text-amber-500" />
+              <div>
+                <p className="font-semibold">Analytics tidak dapat dimuat</p>
+                <p className="mt-1 text-sm text-muted-foreground">Data tidak ditampilkan sebagai nol karena server belum mengonfirmasi hasilnya.</p>
+              </div>
+              <Button variant="outline" onClick={() => void refetch()} data-testid="button-analytics-retry">Coba lagi</Button>
+            </CardContent>
+          </Card>
         ) : (
           <>
             <div className="grid gap-4 md:grid-cols-3">

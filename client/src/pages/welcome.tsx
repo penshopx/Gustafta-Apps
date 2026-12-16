@@ -106,7 +106,7 @@ const STEPS = [
     icon: Blocks,
     color: "text-orange-500",
     bg: "bg-orange-500/10",
-    title: "Jelajahi Mini Apps (45 Tipe)",
+    title: "Jelajahi Mini Apps",
     desc: "Dari RAB estimator, contract drafter, notulis rapat, hingga sales script. Tools AI siap pakai tanpa konfigurasi.",
     cta: { label: "Buka Mini Apps", href: "/dashboard", external: false },
     tips: [
@@ -122,7 +122,7 @@ const DELIVERABLES = [
   { icon: Code, label: "Embed code siap pasang di website", color: "text-violet-500" },
   { icon: Globe, label: "URL chat publik untuk setiap agent", color: "text-blue-500" },
   { icon: BookOpen, label: "Knowledge base dengan 7 tipe upload", color: "text-emerald-500" },
-  { icon: Blocks, label: "Akses 45 Mini Apps produktivitas", color: "text-orange-500" },
+  { icon: Blocks, label: "Akses Mini Apps produktivitas", color: "text-orange-500" },
   { icon: BarChart3, label: "Dashboard analytics & manajemen", color: "text-pink-500" },
   { icon: Layers, label: "131 Hub Orchestrator siap pakai", color: "text-indigo-500" },
   { icon: MessageSquare, label: "Support onboarding via WhatsApp", color: "text-emerald-500" },
@@ -201,7 +201,7 @@ export default function WelcomePage() {
               { icon: Bot, label: "AI Agent" },
               { icon: Code, label: "Embed Code" },
               { icon: Globe, label: "URL Publik" },
-              { icon: Blocks, label: "45 Mini Apps" },
+              { icon: Blocks, label: "Mini Apps" },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="rounded-xl bg-muted/60 p-3 flex flex-col items-center gap-1.5">
                 <Icon className="h-5 w-5 text-primary" />

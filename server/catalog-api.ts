@@ -20,7 +20,7 @@ import {
   productRegistry, solutionRegistry, sectorRegistry, tierRegistry,
   packageRegistry, packageProducts, packageVersionSnapshots,
 } from "@shared/schema";
-import { getWaContact } from "./lib/wa-contact";
+import { loadWaContactFromDb } from "./lib/wa-contact";
 
 const CACHE_TTL_MS = 60_000;
 const cache = new Map<string, { at: number; data: any }>();
@@ -83,8 +83,9 @@ const publicSimple = (r: any) => ({
 // admin tidak boleh menebak paket apa yang dipesan. Nomor WA diambil live dari
 // rotasi runtime (system_config), BUKAN nilai build-time.
 const formatIdr = (n: number) => `Rp ${Number(n || 0).toLocaleString("id-ID")}`;
-export const buildOrderCta = (pkg: any) => {
-  const wa = getWaContact().primary;
+export const buildOrderCta = (pkg: any, contact: { primary: string; secondary: string } | null) => {
+  if (!contact?.primary) return null;
+  const wa = contact.primary;
   const message =
     `Halo Gustafta, saya ingin memesan paket berikut:\n` +
     `\u2022 Paket: ${pkg.name}\n` +
@@ -103,7 +104,7 @@ export const buildOrderCta = (pkg: any) => {
   };
 };
 
-const publicPackage = (pkg: any, names: { solution: string; sector: string; tier: string }) => ({
+const publicPackage = (pkg: any, names: { solution: string; sector: string; tier: string }, contact: { primary: string; secondary: string } | null) => ({
   package_id: pkg.packageId,
   name: pkg.name,
   slug: pkg.slug,
@@ -121,7 +122,7 @@ const publicPackage = (pkg: any, names: { solution: string; sector: string; tier
   effective_until: pkg.effectiveUntil ?? null,
   gaia_enabled: true,
   source: "GUSTAFTA",
-  order_cta: buildOrderCta(pkg),
+  order_cta: buildOrderCta(pkg, contact),
 });
 
 const publicPackageProduct = (pp: any) => ({
@@ -289,7 +290,8 @@ export function registerCatalogApiRoutes(app: Express, deps: {
       if (q.duration) rows = rows.filter(r => r.pkg.durationValue === parseInt(q.duration, 10));
       const search = (q.q || q.search || "").trim().toLowerCase();
       if (search) rows = rows.filter(r => matchQ(search, r.pkg.name, r.pkg.description, r.names.solution, r.names.sector));
-      const { data, meta } = paginate(rows.map(r => publicPackage(r.pkg, r.names)), req);
+      const contact = await loadWaContactFromDb();
+      const { data, meta } = paginate(rows.map(r => publicPackage(r.pkg, r.names, contact)), req);
       ok(res, data, meta);
     } catch (e: any) { res.status(500).json({ success: false, error: e.message }); }
   });
@@ -303,7 +305,8 @@ export function registerCatalogApiRoutes(app: Express, deps: {
     try {
       const r = await findEligiblePackage(req.params.id);
       if (!r) return notFound(res, "Package");
-      ok(res, { ...publicPackage(r.pkg, r.names), products: r.composition.map(publicPackageProduct) });
+      const contact = await loadWaContactFromDb();
+      ok(res, { ...publicPackage(r.pkg, r.names, contact), products: r.composition.map(publicPackageProduct) });
     } catch (e: any) { res.status(500).json({ success: false, error: e.message }); }
   });
 
@@ -371,6 +374,7 @@ export function registerCatalogApiRoutes(app: Express, deps: {
         db.select().from(productRegistry).orderBy(asc(productRegistry.name)),
         loadPackagesWithComposition(), loadLookups(),
       ]);
+      const contact = await loadWaContactFromDb();
       const nameOf = (rows: any[], id: number) => rows.find(r => r.id === id)?.name || "";
       ok(res, {
         products: products.map(p => ({
@@ -394,7 +398,7 @@ export function registerCatalogApiRoutes(app: Express, deps: {
             solution: nameOf(sols, pkg.solutionId), sector: nameOf(secs, pkg.sectorId), tier: nameOf(tiers, pkg.tierId),
             duration: `${pkg.durationValue} ${pkg.durationUnit}`, price: pkg.price,
             includedProducts: visible.map(publicPackageProduct),
-            orderCta: buildOrderCta(pkg),
+            orderCta: buildOrderCta(pkg, contact),
             eligible: packageEligible(pkg, visible.length),
             reasons: [
               pkg.status !== "ACTIVE" && `status ${pkg.status}`,

@@ -262,7 +262,7 @@ function BlueprintUpsellBanner() {
     "Custom Domain",
     "Knowledge Base Penuh",
     "Revenue & Monetisasi",
-    "Mini Apps (45 tools)",
+    "Mini Apps",
     "Analytics Lengkap",
   ];
 
@@ -291,8 +291,26 @@ function BlueprintUpsellBanner() {
 
 function PlanStatusBanner() {
   const { partner } = usePartnerBranding();
-  const { planInfo, isLoading } = useFeatureAccess();
+  const { planInfo, isLoading, isError, refetch } = useFeatureAccess();
   if (isLoading || planInfo.status === "unauthenticated") return null;
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm" role="alert">
+        <span className="text-muted-foreground">Status langganan gagal dimuat. Akses tidak akan diasumsikan dari data yang belum terverifikasi.</span>
+        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => void refetch()}>Coba lagi</Button>
+      </div>
+    );
+  }
+
+  if (planInfo.adminAccess) {
+    return (
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-sm" data-testid="banner-admin-access">
+        <ShieldCheck className="h-4 w-4 text-blue-500 shrink-0" />
+        <span><strong>Akses Administrator</strong> · hak akses berasal dari role admin, bukan paket Enterprise.</span>
+      </div>
+    );
+  }
 
   const isActive = planInfo.status === "active";
   const isPaid = planInfo.tier > 0;

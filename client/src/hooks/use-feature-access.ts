@@ -14,6 +14,8 @@ export { PLAN_CONFIGS, FEATURE_LABELS } from "../../../shared/feature-plans";
 export interface UserPlanInfo {
   plan: string | null;
   status: string;
+  adminAccess?: boolean;
+  role?: string;
   startDate: string | null;
   endDate: string | null;
   daysRemaining: number | null;
@@ -50,7 +52,7 @@ export function useFeatureAccess() {
 
   const planInfo: UserPlanInfo = query.data ?? {
     plan: null,
-    status: isAuthenticated ? "loading" : "unauthenticated",
+    status: query.isError ? "error" : isAuthenticated ? "loading" : "unauthenticated",
     startDate: null,
     endDate: null,
     daysRemaining: null,
@@ -65,6 +67,7 @@ export function useFeatureAccess() {
 
   /** Check if user meets minimum plan tier */
   function hasPlan(minPlan: PlanTier): boolean {
+    if (planInfo.adminAccess) return true;
     return meetsMinPlan(
       (LEGACY_PLAN_MAP[planInfo.plan ?? ""] ?? "free") as PlanTier,
       minPlan
@@ -85,6 +88,7 @@ export function useFeatureAccess() {
     ...query,
     planInfo,
     isSubscribed,
+    adminAccess: Boolean(planInfo.adminAccess),
     hasFeature,
     hasPlan,
     withinLimit,

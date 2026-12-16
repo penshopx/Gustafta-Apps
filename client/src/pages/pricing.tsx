@@ -12,8 +12,9 @@ import {
   Stethoscope, GraduationCap, Briefcase, ShoppingBag, Hammer, Scale,
   Hotel, Factory, ChevronRight, Lightbulb, Wrench
 } from "lucide-react";
-import { HOSTING, HOSTING_PERIODS, HOSTING_PREMIUM, HOSTING_PERIODS_PREMIUM, HOSTING_RANGE, SERVICE_TIERS } from "@/data/pricing";
+import { HOSTING_PERIODS, HOSTING_PERIODS_PREMIUM, HOSTING_RANGE, SERVICE_TIERS, PRICING } from "@/data/pricing";
 import { useContactNumbers } from "@/lib/contact";
+import { platformPlanQuotaLabel } from "@shared/platform-plan-marketing";
 
 interface PricingTier {
   name: string;
@@ -34,18 +35,18 @@ const subscriptionTiers: PricingTier[] = [
   {
     name: HOSTING_PERIODS[0].name,
     planKey: HOSTING_PERIODS[0].key,
-    description: "Berlangganan bulanan untuk 1 Asisten AI",
+    description: "Hosting 1 Asisten AI · kuota pesan menunggu konfirmasi",
     price: HOSTING_PERIODS[0].price,
     priceNote: HOSTING_PERIODS[0].period,
     duration: HOSTING_PERIODS[0].duration,
     icon: Sparkles,
     features: [
       { text: "1 Asisten AI", included: true },
-      { text: "5.000 pesan/bulan", included: true },
+      { text: "Kuota pesan menunggu konfirmasi", included: true },
       { text: "Knowledge Base: 20 dokumen", included: true },
       { text: "Web Widget (No Branding)", included: true },
       { text: "WhatsApp & Telegram", included: true },
-      { text: "Agentic AI Features + Mini Apps (45 Tipe)", included: true },
+      { text: "Agentic AI Features + Mini Apps", included: true },
       { text: "Orchestrator Multi-Agent (7 Specialist)", included: true },
       { text: "Analytics Dashboard", included: true },
       { text: "Email Support", included: true },
@@ -56,7 +57,7 @@ const subscriptionTiers: PricingTier[] = [
   {
     name: HOSTING_PERIODS[1].name,
     planKey: HOSTING_PERIODS[1].key,
-    description: "Hemat lebih besar dengan berlangganan triwulan",
+    description: "Hosting 1 Asisten AI · kuota pesan menunggu konfirmasi",
     price: HOSTING_PERIODS[1].price,
     priceNote: HOSTING_PERIODS[1].period,
     duration: HOSTING_PERIODS[1].duration,
@@ -65,11 +66,11 @@ const subscriptionTiers: PricingTier[] = [
     popular: true,
     features: [
       { text: "1 Asisten AI", included: true },
-      { text: "5.000 pesan/bulan", included: true },
+      { text: "Kuota pesan menunggu konfirmasi", included: true },
       { text: "Knowledge Base: 20 dokumen", included: true },
       { text: "Web Widget (No Branding)", included: true },
       { text: "WhatsApp & Telegram", included: true },
-      { text: "Agentic AI Features + Mini Apps (45 Tipe)", included: true },
+      { text: "Agentic AI Features + Mini Apps", included: true },
       { text: "Orchestrator Multi-Agent (7 Specialist)", included: true },
       { text: "Analytics Dashboard", included: true },
       { text: "Priority Email Support", included: true },
@@ -80,7 +81,7 @@ const subscriptionTiers: PricingTier[] = [
   {
     name: HOSTING_PERIODS[2].name,
     planKey: HOSTING_PERIODS[2].key,
-    description: "Hemat 17% dengan berlangganan 6 bulan",
+    description: "Hosting 1 Asisten AI · kuota pesan menunggu konfirmasi",
     price: HOSTING_PERIODS[2].price,
     priceNote: HOSTING_PERIODS[2].period,
     duration: HOSTING_PERIODS[2].duration,
@@ -88,11 +89,11 @@ const subscriptionTiers: PricingTier[] = [
     icon: Crown,
     features: [
       { text: "1 Asisten AI", included: true },
-      { text: "5.000 pesan/bulan", included: true },
+      { text: "Kuota pesan menunggu konfirmasi", included: true },
       { text: "Knowledge Base: 30 dokumen", included: true },
       { text: "Web Widget (No Branding)", included: true },
       { text: "WhatsApp, Telegram, Discord", included: true },
-      { text: "Agentic AI + Mini Apps (45 Tipe) + Master Standar v2.0", included: true },
+      { text: "Agentic AI + Mini Apps + Master Standar v2.0", included: true },
       { text: "Orchestrator Multi-Agent + Custom Specialist", included: true },
       { text: "SCORECARD + Win Probability (131 Hub)", included: true },
       { text: "Advanced Analytics", included: true },
@@ -104,7 +105,7 @@ const subscriptionTiers: PricingTier[] = [
   {
     name: HOSTING_PERIODS[3].name,
     planKey: HOSTING_PERIODS[3].key,
-    description: "Hemat 17% dengan berlangganan tahunan",
+    description: "Hosting 1 Asisten AI · kuota pesan menunggu konfirmasi",
     price: HOSTING_PERIODS[3].price,
     priceNote: HOSTING_PERIODS[3].period,
     duration: HOSTING_PERIODS[3].duration,
@@ -112,7 +113,7 @@ const subscriptionTiers: PricingTier[] = [
     icon: Crown,
     features: [
       { text: "1 Asisten AI", included: true },
-      { text: "5.000 pesan/bulan", included: true },
+      { text: "Kuota pesan menunggu konfirmasi", included: true },
       { text: "Knowledge Base: 50 dokumen", included: true },
       { text: "Web Widget (Custom Branding)", included: true },
       { text: "Semua Multi-channel", included: true },
@@ -368,8 +369,8 @@ const faqs = [
     answer: "Dua hal berbeda: (1) Orkestrator/Big Idea di hierarki = chatbot hub level 3 yang mengarahkan user ke chatbot spesialis lain melalui percakapan. (2) Orchestrator Multi-Agent = sistem routing otomatis di DALAM satu chatbot yang mendeteksi topik pesan dan memilih specialist agent yang tepat untuk menjawab — semuanya transparan dan mulus tanpa perpindahan chatbot.",
   },
   {
-    question: "Apa itu Mini Apps 45 tipe?",
-    answer: "Mini Apps adalah tools interaktif yang bisa dipasang di dalam Asisten AI — rubrik penilaian, risk register, notulis rapat, drafter kontrak, RAB estimator, KPI report, editorial calendar, script YouTube/Podcast, proposal brand deal, laporan performa konten, konten medsos, sales script, cashflow, NPS tracker, work mode selector, brief intake, studio kompetensi, docgen, e-course, dan banyak lagi. Semua 45 tipe sudah tersedia dan bisa diaktifkan tanpa coding.",
+    question: "Apa itu Mini Apps?",
+    answer: "Mini Apps adalah tools interaktif yang bisa dipasang di dalam Asisten AI — rubrik penilaian, risk register, notulis rapat, drafter kontrak, RAB estimator, KPI report, editorial calendar, script YouTube/Podcast, proposal brand deal, laporan performa konten, konten medsos, sales script, cashflow, NPS tracker, work mode selector, brief intake, studio kompetensi, docgen, e-course, dan banyak lagi. Ketersediaan tipe mengikuti paket dan katalog yang aktif.",
   },
   {
     question: "Apa itu Master Standar v2.0?",
@@ -660,9 +661,9 @@ export default function Pricing() {
               <BarChart3 className="h-4 w-4" />
               Panduan Memilih Paket
             </div>
-            <h2 className="text-3xl font-bold mb-3">Paket mana yang cocok untuk saya?</h2>
+            <h2 className="text-3xl font-bold mb-3">Tier platform mana yang cocok untuk saya?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Setiap paket langganan membuka akses ke jenis chatbot yang berbeda. Semakin tinggi paket, semakin kompleks dan canggih chatbot yang bisa Anda jalankan.
+              Tier ini mengatur akses platform. Biaya hosting berdasarkan durasi ditampilkan terpisah di bawah; kuota yang belum selaras sementara tidak ditampilkan.
             </p>
           </div>
 
@@ -675,7 +676,7 @@ export default function Pricing() {
                   <Sparkles className="h-4 w-4 text-blue-500" />
                   <span className="font-bold text-blue-600 dark:text-blue-400">Paket Starter</span>
                 </div>
-                <p className="text-xs text-muted-foreground">{HOSTING.monthly} · 1 Chatbot · 1.000 pesan/bln</p>
+                <p className="text-xs text-muted-foreground">{PRICING.subscription.starter.perMonth} · 1 Chatbot · {platformPlanQuotaLabel("starter")}</p>
                 <p className="text-xs text-muted-foreground">Kuota total: <span className="font-semibold text-blue-600 dark:text-blue-400">10 agen AI</span> (dibagi ke semua chatbot)</p>
                 <p className="text-xs mt-2 text-blue-700 dark:text-blue-300 font-medium">Cocok untuk: individu, freelancer, UMKM</p>
               </div>
@@ -709,7 +710,7 @@ export default function Pricing() {
                   <Zap className="h-4 w-4 text-indigo-500" />
                   <span className="font-bold text-indigo-600 dark:text-indigo-400">Paket Profesional</span>
                 </div>
-                <p className="text-xs text-muted-foreground">{HOSTING.quarterly} · 1 Chatbot · 5.000 pesan/bln</p>
+                <p className="text-xs text-muted-foreground">{PRICING.subscription.profesional.perMonth} · 1 Chatbot · {platformPlanQuotaLabel("profesional")}</p>
                 <p className="text-xs text-muted-foreground">Kuota total: <span className="font-semibold text-indigo-600 dark:text-indigo-400">50 agen AI</span> (dibagi ke semua chatbot)</p>
                 <p className="text-xs mt-2 text-indigo-700 dark:text-indigo-300 font-medium">Cocok untuk: startup, konsultan, sekolah swasta</p>
               </div>
@@ -747,7 +748,7 @@ export default function Pricing() {
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500 text-white">POPULER</span>
                 </div>
-                <p className="text-xs text-muted-foreground">{HOSTING.semiannual} · 1 Chatbot · 20.000 pesan/bln</p>
+                <p className="text-xs text-muted-foreground">{PRICING.subscription.bisnis.perMonth} · 1 Chatbot · {platformPlanQuotaLabel("bisnis")}</p>
                 <p className="text-xs text-muted-foreground">Kuota total: <span className="font-semibold text-violet-600 dark:text-violet-400">200 agen AI</span> (dibagi ke semua chatbot)</p>
                 <p className="text-xs mt-2 text-violet-700 dark:text-violet-300 font-medium">Cocok untuk: perusahaan, LSP, law firm, RS</p>
               </div>
@@ -783,7 +784,7 @@ export default function Pricing() {
                   <Building2 className="h-4 w-4 text-amber-500" />
                   <span className="font-bold text-amber-600 dark:text-amber-400">Paket Enterprise</span>
                 </div>
-                <p className="text-xs text-muted-foreground">Custom · Unlimited Chatbot · Unlimited pesan</p>
+                <p className="text-xs text-muted-foreground">Custom · Unlimited Chatbot · {platformPlanQuotaLabel("enterprise")}</p>
                 <p className="text-xs text-muted-foreground">Kuota total: <span className="font-semibold text-amber-600 dark:text-amber-400">Unlimited agen AI</span> (tanpa batas)</p>
                 <p className="text-xs mt-2 text-amber-700 dark:text-amber-300 font-medium">Cocok untuk: korporat, BUMN, institusi nasional</p>
               </div>
@@ -1010,7 +1011,7 @@ export default function Pricing() {
         <section className="text-center py-12 bg-muted/30 rounded-lg">
           <h2 className="text-2xl font-bold mb-2">Siap Memulai?</h2>
           <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-            Pilih paket dan mulai bangun ekosistem chatbot AI profesional Anda hari ini. Semua paket sudah termasuk Agentic AI, Mini Apps (45 Tipe), dan Orchestrator Multi-Agent.
+            Pilih paket dan mulai bangun ekosistem chatbot AI profesional Anda hari ini. Semua paket mencakup akses Agentic AI, Mini Apps, dan Orchestrator Multi-Agent sesuai ketentuan paket.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="gap-2" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>

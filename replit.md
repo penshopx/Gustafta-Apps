@@ -121,7 +121,7 @@ Peta ringkas (rute → file → fungsi + endpoint utama). Detail mendalam ada di
 - **LexCom Legal AI**: 12 agen legal + widget "Chaesa Lexbot".
 - **Federation Layer (131 hubs — COMPLETE)**: orkestrator + `agenticSubAgents`, SYNTHESIS/SCORECARD/T5-HANDOVER/F3-FALLBACK, MASTER STANDAR v2.0.
 - **ABD v1.1 Upgrade (934/944 — COMPLETE)**: SBU(339)+SKK(53)+ASKOM/LSP(52)+Universal(609). Marker per kategori (`*_ABD_v1.1_UPGRADED`).
-- **Mini Apps (43 types — COMPLETE)**: di `schema.ts` (`miniAppTypeSchema`) & `mini-apps-panel.tsx` (sinkron). 26 AI-powered (`/api/mini-app/:id/run`), 17 "basic" (template tanpa AI-run, by design).
+- **Mini Apps inventory**: `miniAppTypeSchema` currently defines 46 types; the UI marks 38 as AI-powered and 8 as basic. These are type counts, not verified counts of published app records; customer-facing copy must avoid a total until the live catalog is measured.
 - **Feature Access System**: plan-gated. Tiers `free`(0) `starter`(1) `profesional`(2) `bisnis`(3) `enterprise`(4). Source `shared/feature-plans.ts`, hook `use-feature-access.ts`, gate `feature-gate.tsx`. Admin aktivasi `POST /api/subscriptions/activate/:id`.
 - **Dynamic Knowledge Base**, **Chatbot Templates & Gustafta Store** (marketplace publik + payment).
 

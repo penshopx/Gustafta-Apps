@@ -3,7 +3,7 @@ import { PAYMENT_BASE_URL } from "@/lib/payment-base";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateSubscription } from "@/hooks/use-subscription";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { SharedHeader } from "@/components/shared-header";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,8 @@ const SUBSCRIPTION_PLANS: Record<string, {
     key: HOSTING_PERIODS[0].key, name: "Paket 1 Bulan", price: HOSTING_PERIODS[0].price, priceNum: HOSTING_PERIODS[0].priceNum,
     period: HOSTING_PERIODS[0].period, duration: HOSTING_PERIODS[0].duration, icon: Sparkles,
     features: [
-      "1 Chatbot aktif", "5.000 pesan/bulan", "Knowledge Base: 20 dokumen",
-      "Web Widget (No Branding)", "WhatsApp & Telegram", "Agentic AI + Mini Apps (45 Tipe)",
+      "1 Chatbot aktif", "Kuota pesan menunggu konfirmasi", "Knowledge Base: 20 dokumen",
+      "Web Widget (No Branding)", "WhatsApp & Telegram", "Agentic AI + Mini Apps",
       "Orchestrator Multi-Agent (7 Specialist)", "Analytics Dashboard", "Email Support",
     ],
   },
@@ -37,8 +37,8 @@ const SUBSCRIPTION_PLANS: Record<string, {
     period: HOSTING_PERIODS[1].period, duration: HOSTING_PERIODS[1].duration, savings: HOSTING_PERIODS[1].savings,
     icon: Sparkles, popular: true,
     features: [
-      "1 Chatbot aktif", "5.000 pesan/bulan", "Knowledge Base: 20 dokumen",
-      "Web Widget (No Branding)", "WhatsApp & Telegram", "Agentic AI + Mini Apps (45 Tipe)",
+      "1 Chatbot aktif", "Kuota pesan menunggu konfirmasi", "Knowledge Base: 20 dokumen",
+      "Web Widget (No Branding)", "WhatsApp & Telegram", "Agentic AI + Mini Apps",
       "Orchestrator Multi-Agent (7 Specialist)", "Analytics Dashboard", "Priority Email Support",
     ],
   },
@@ -47,7 +47,7 @@ const SUBSCRIPTION_PLANS: Record<string, {
     period: HOSTING_PERIODS[2].period, duration: HOSTING_PERIODS[2].duration, savings: HOSTING_PERIODS[2].savings,
     icon: Crown,
     features: [
-      "1 Chatbot aktif", "5.000 pesan/bulan", "Knowledge Base: 30 dokumen",
+      "1 Chatbot aktif", "Kuota pesan menunggu konfirmasi", "Knowledge Base: 30 dokumen",
       "Web Widget (No Branding)", "WhatsApp, Telegram, Discord",
       "Agentic AI + Mini Apps + Master Standar v2.0",
       "Orchestrator Multi-Agent + Custom Specialist",
@@ -59,7 +59,7 @@ const SUBSCRIPTION_PLANS: Record<string, {
     period: HOSTING_PERIODS[3].period, duration: HOSTING_PERIODS[3].duration, savings: HOSTING_PERIODS[3].savings,
     icon: Crown,
     features: [
-      "1 Chatbot aktif", "5.000 pesan/bulan", "Knowledge Base: 50 dokumen",
+      "1 Chatbot aktif", "Kuota pesan menunggu konfirmasi", "Knowledge Base: 50 dokumen",
       "Web Widget (Custom Branding)", "Semua Multi-channel",
       "Agentic AI + Mini Apps + Master Standar v2.0",
       "Orchestrator Multi-Agent + Custom Specialist Unlimited",
@@ -116,7 +116,7 @@ const JASA_PLANS: Record<string, {
     features: [
       "Full enterprise configuration", "Knowledge base unlimited",
       "Custom Specialist Agents (unlimited)", "Multi-domain & Custom Domain",
-      "Semua 45 tipe Mini Apps", "Custom branding widget",
+      "Mini Apps sesuai akses paket", "Custom branding widget",
       "SCORECARD + Win Probability + Export", "Dedicated project manager",
       "Revisi unlimited 30 hari", "3 bulan support prioritas",
     ],
@@ -149,6 +149,24 @@ export default function CheckoutPage() {
 
   const plan = SUBSCRIPTION_PLANS[planKey] || null;
   const jasa = JASA_PLANS[jasaKey] || null;
+  const planAvailabilityQuery = useQuery<Array<{ id: string; checkoutAvailable: boolean; checkoutIssue: string | null }>>({
+    queryKey: ["/api/subscriptions/plans"],
+    queryFn: async () => {
+      const response = await fetch("/api/subscriptions/plans", { credentials: "include", cache: "no-store" });
+      if (!response.ok) throw new Error("Gagal memeriksa status checkout.");
+      return response.json();
+    },
+    enabled: Boolean(plan),
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const planAvailability = plan
+    ? planAvailabilityQuery.data?.find((item) => item.id === plan.key)
+    : undefined;
+  const planCheckoutBlocked = Boolean(plan && (!planAvailability || !planAvailability.checkoutAvailable));
+  const planCheckoutHoldMessage = planAvailability?.checkoutIssue === "price_mismatch"
+    ? "Checkout ditahan karena harga yang ditampilkan berbeda dari harga server."
+    : "Checkout ditahan karena kuota pemasaran dan batas layanan belum selaras.";
 
   // ── Agent (Store Chatbot) checkout ─────────────────────────────────────────────
   const agentId = params.agent || "";
@@ -229,6 +247,16 @@ export default function CheckoutPage() {
   };
 
   const handleOrder = async () => {
+    if (plan && (planAvailabilityQuery.isLoading || planAvailabilityQuery.isError || planCheckoutBlocked)) {
+      toast({
+        title: "Checkout belum tersedia",
+        description: planAvailabilityQuery.isError
+          ? "Status harga tidak dapat diverifikasi. Coba muat ulang sebelum melanjutkan."
+          : planCheckoutHoldMessage,
+        variant: "destructive",
+      });
+      return;
+    }
     if (!isAuthenticated) {
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
       return;
@@ -369,7 +397,23 @@ export default function CheckoutPage() {
                     )}
                   </div>
                   {plan && (
-                    <p className="text-sm text-muted-foreground">Durasi: {plan.duration}</p>
+                    <>
+                      <p className="text-sm text-muted-foreground">Durasi hosting: {plan.duration}</p>
+                      <p className="text-xs text-muted-foreground">Paket ini untuk hosting chatbot, terpisah dari tier platform.</p>
+                      {(planAvailabilityQuery.isLoading || planAvailabilityQuery.isError || planCheckoutBlocked) && (
+                        <p
+                          className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
+                          role="status"
+                          data-testid="checkout-plan-availability"
+                        >
+                          {planAvailabilityQuery.isLoading
+                            ? "Memeriksa harga checkout…"
+                            : planAvailabilityQuery.isError
+                              ? "Status harga gagal dimuat. Coba lagi sebelum membayar."
+                              : planCheckoutHoldMessage}
+                        </p>
+                      )}
+                    </>
                   )}
                   {jasa && (
                     <p className="text-sm text-muted-foreground">{jasa.description}</p>
@@ -589,7 +633,9 @@ export default function CheckoutPage() {
                 size="lg"
                 className="w-full gap-2 h-12 text-base font-semibold"
                 onClick={isAgent ? handleAgentOrder : handleOrder}
-                disabled={isAgent ? agentOrderLoading : loading}
+                disabled={isAgent
+                  ? agentOrderLoading
+                  : loading || Boolean(plan && (planAvailabilityQuery.isLoading || planAvailabilityQuery.isError || planCheckoutBlocked))}
                 data-testid="button-checkout-confirm"
               >
                 {(isAgent ? agentOrderLoading : loading)

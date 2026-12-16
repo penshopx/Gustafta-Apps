@@ -28,7 +28,7 @@ import {
   InMemoryRateLimitStore,
   type RateLimitStore,
 } from "./lib/rate-limiter";
-import { getWaContact } from "./lib/wa-contact";
+import { loadWaContactFromDb } from "./lib/wa-contact";
 
 const RATE_LIMIT_PER_MIN = (() => {
   const n = parseInt(process.env.ORDER_API_RATE_LIMIT_PER_MIN ?? "", 10);
@@ -297,10 +297,15 @@ async function tryScalevOrder(item: ResolvedItem, buyer: CanonicalOrderInput["bu
   }
 }
 
-function buildPayment(item: ResolvedItem, buyer: CanonicalOrderInput["buyer"], orderRef: string) {
+function buildPayment(
+  item: ResolvedItem,
+  buyer: CanonicalOrderInput["buyer"],
+  orderRef: string,
+  contact: { primary: string; secondary: string },
+) {
   // Jalur manual WA (terbukti live) — dipakai bila item belum diprovisikan di
   // Scalev atau create order Scalev gagal. order_ref selalu terbawa di pesan.
-  const wa = getWaContact().primary;
+  const wa = contact.primary;
   const lines = [
     `Halo Gustafta, saya ingin memesan:`,
     `\u2022 ${item.kind === "package" ? "Paket" : "Produk"}: ${item.name}`,
@@ -340,6 +345,16 @@ export async function createCanonicalOrder(input: CanonicalOrderInput): Promise<
     return { status: e.status, payload: { error: e.code, message: e.message } };
   }
   const item = resolved.item!;
+  const waContact = await loadWaContactFromDb();
+  if (!waContact?.primary) {
+    return {
+      status: 503,
+      payload: {
+        error: "contact_not_configured",
+        message: "Checkout manual belum tersedia karena kontak pemesanan belum dikonfigurasi.",
+      },
+    };
+  }
 
   // Demand-led promotion attribution — validated against the EXACT canonical
   // item that was resolved (never the raw client id, never a price).
@@ -425,7 +440,7 @@ export async function createCanonicalOrder(input: CanonicalOrderInput): Promise<
         },
       };
     }
-    payment = buildPayment(item, buyer, orderRef);
+    payment = buildPayment(item, buyer, orderRef, waContact);
   }
 
   return {

@@ -12,7 +12,7 @@ export function useAnalyticsSummary(agentId: string) {
   return useQuery<AnalyticsSummary>({
     queryKey: ["/api/analytics", agentId, "summary"],
     queryFn: async () => {
-      const res = await fetch(`/api/analytics/${agentId}/summary`);
+      const res = await fetch(`/api/analytics/${agentId}/summary`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch analytics");
       return res.json();
     },

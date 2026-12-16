@@ -12,7 +12,7 @@ import { SharedHeader } from "@/components/shared-header";
 import { useAuth } from "@/hooks/use-auth";
 import { useFeatureAccess, PLAN_CONFIGS, FEATURE_LABELS, type FeatureKey } from "@/hooks/use-feature-access";
 import {
-  Check, X, Lock, Rocket, ArrowRight, Crown, Calendar, Clock,
+  Check, X, Lock, Shield, Rocket, ArrowRight, Crown, Calendar, Clock,
   MessageSquare, BookOpen, Blocks, PlaySquare, FileText, Mic,
   Globe, Headphones, Cpu, Bot, Zap, Building2,
   RefreshCw, Phone, ChevronRight, Sparkles, BarChart3, AlertCircle, CheckCircle2,
@@ -64,7 +64,7 @@ export default function MySubscriptionPage() {
     `https://wa.me/${contact.secondary}?text=${encodeURIComponent(`Halo, saya ingin upgrade ke paket ${PLAN_CONFIGS[plan as keyof typeof PLAN_CONFIGS]?.name ?? plan}. Email: ${email}`)}`;
 
   const { user, isAuthenticated } = useAuth();
-  const { planInfo, isLoading } = useFeatureAccess();
+  const { planInfo, isLoading, isError, refetch } = useFeatureAccess();
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -105,6 +105,60 @@ export default function MySubscriptionPage() {
               <Rocket className="h-4 w-4" /> Login Sekarang
             </Button>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SharedHeader />
+        <div className="container mx-auto flex min-h-[50vh] items-center justify-center px-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" /> Memuat status akses…
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SharedHeader />
+        <div className="container mx-auto flex min-h-[50vh] items-center justify-center px-4">
+          <Card className="w-full max-w-md border-amber-500/30">
+            <CardContent className="space-y-3 p-6 text-center">
+              <AlertCircle className="mx-auto h-8 w-8 text-amber-500" />
+              <p className="font-semibold">Status langganan tidak dapat dimuat</p>
+              <p className="text-sm text-muted-foreground">Paket tidak akan diasumsikan sampai server mengonfirmasi status akses.</p>
+              <Button onClick={() => void refetch()} className="gap-2"><RefreshCw className="h-4 w-4" /> Coba lagi</Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (planInfo.adminAccess) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SharedHeader />
+        <div className="container mx-auto max-w-5xl space-y-6 px-4 py-8">
+          <div>
+            <h1 className="text-2xl font-bold">Akses Administrator</h1>
+            <p className="text-sm text-muted-foreground">{user?.email}</p>
+          </div>
+          <Card className="border-blue-500/30 bg-blue-500/5">
+            <CardContent className="flex items-start gap-3 p-5">
+              <Shield className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
+              <div>
+                <p className="font-semibold">Akses admin terpisah dari paket langganan</p>
+                <p className="mt-1 text-sm text-muted-foreground">Hak akses platform diberikan oleh role administrator. Akun ini tidak dicatat sebagai pelanggan Enterprise.</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     );

@@ -21,6 +21,10 @@
  */
 
 import { PAYMENT_BASE_URL } from "@/lib/payment-base";
+import { HOSTING_PERIODS, type HostingPeriod } from "@shared/hosting-pricing";
+export { HOSTING_PERIODS } from "@shared/hosting-pricing";
+export { HOSTING_MARKETING_MESSAGE_QUOTA } from "@shared/hosting-pricing";
+export type { HostingPeriod } from "@shared/hosting-pricing";
 export { CASHFLOW_TIERS } from "@shared/cashflow-tiers";
 export type { CashflowDuration, CashflowTier } from "@shared/cashflow-tiers";
 export { SBU_SKK_EBOOK, SBU_SKK_FUNNEL, SBU_SKK_RENEWAL_HUB } from "@shared/sbu-skk-ebook";
@@ -152,24 +156,6 @@ export const HOSTING_SUMMARY = `${HOSTING.monthly} · ${HOSTING.quarterly} · ${
 
 /** Rentang singkat hosting untuk kartu tier */
 export const HOSTING_RANGE = "Rp 199rb–1.999rb/periode";
-
-/** Periode berlangganan hosting (durasi) — sumber tunggal untuk /pricing & /checkout */
-export interface HostingPeriod {
-  key: string;
-  name: string;
-  price: string;
-  priceNum: number;
-  period: string;
-  duration: string;
-  savings?: string;
-}
-
-export const HOSTING_PERIODS: HostingPeriod[] = [
-  { key: "monthly_1",  name: "1 Bulan",  price: "Rp 199.000",   priceNum: 199000,  period: "/bulan",   duration: "1 Bulan" },
-  { key: "monthly_3",  name: "3 Bulan",  price: "Rp 299.000",   priceNum: 299000,  period: "/3 bulan", duration: "3 Bulan",  savings: "Hemat Rp 298.000" },
-  { key: "monthly_6",  name: "6 Bulan",  price: "Rp 999.000",   priceNum: 999000,  period: "/6 bulan", duration: "6 Bulan",  savings: "Hemat Rp 195.000" },
-  { key: "monthly_12", name: "12 Bulan", price: "Rp 1.999.000", priceNum: 1999000, period: "/tahun",   duration: "12 Bulan", savings: "Hemat Rp 389.000" },
-];
 
 // ─── Hosting Premium / Claw (disetujui Bos, Agu 2026) ───────────────────────────
 // Chatbot Premium/Claw = tim agen dalam satu komando — beban model 3–7x chatbot

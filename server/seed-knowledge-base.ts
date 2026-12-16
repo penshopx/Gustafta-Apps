@@ -254,7 +254,7 @@ Gustafta adalah **platform pembuatan chatbot AI multi-tenant berbasis cloud**, d
 - **Hierarki 5 Level**: Series → Core → Big Idea → Toolbox → Agent (ekosistem multi-chatbot terstruktur)
 - **Knowledge Base Lanjutan**: 7 tipe sumber — Teks, File, URL, YouTube, Cloud Drive, Video, Audio
 - **Custom Domain**: Pasang domain kustom (misal: bot.perusahaan.com) langsung ke chatbot manapun
-- **Project Brain & Mini Apps (45 Tipe)**: Konteks data terstruktur + 45 tipe output AI spesialis — dari konstruksi, pendidikan, bisnis, hingga kreator konten
+- **Project Brain & Mini Apps**: Konteks data terstruktur dan output produktivitas untuk konstruksi, pendidikan, bisnis, hingga kreator konten. Jangan menyebut jumlah total tipe tanpa verifikasi katalog aktif.
 - **Tender Wizard**: Analisis dan pembuatan dokumen tender otomatis berbasis AI
 - **MultiClaw 4-Panel**: Sistem integrasi lintas panel dengan shared context otomatis — Info Tender → Studio Kompetensi → Ekosistem Produk → Broadcast WA. Setiap panel membaca data panel sebelumnya via "AI Intelligence Banner" dan bridge button
 - **Broadcast WA**: Kirim pesan WhatsApp terjadwal ke banyak kontak; A/B test AI 2 varian pesan; personalisasi AI per kontak; integrasi data tender & ekosistem via MultiClaw Context
@@ -371,7 +371,7 @@ Series: Regulasi Jasa Konstruksi
 | **Starter** | Rp 500.000 | Rp 299.000/bln | 10 agent | - | 5 tipe |
 | **Profesional** | Rp 1.500.000 | Rp 599.000/bln | 30 agent | 1 domain | 15 tipe |
 | **Bisnis** | Rp 3.000.000 | Rp 999.000/bln | 100 agent | 3 domain | 30 tipe |
-| **Enterprise** | Negosiasi | Custom | Tak terbatas | Tak terbatas | Semua 45 tipe |
+| **Enterprise** | Negosiasi | Custom | Tak terbatas | Tak terbatas | Mini Apps sesuai katalog dan akses paket |
 
 Semua paket berbayar sudah termasuk: Agentic AI, Orchestrator Multi-Agent, Knowledge Base RAG, dan akses Mini Apps sesuai kuota tipe.
 
@@ -553,12 +553,12 @@ Fitur baru yang memungkinkan kamu memasang domain kustom untuk chatbot!
 
 ---
 
-### 5.8 PROJECT BRAIN & MINI APPS (45 TIPE)
+### 5.8 PROJECT BRAIN & MINI APPS
 
 **Project Brain:**
 Berikan data kontekstual terstruktur kepada chatbot (seperti "Profil Perusahaan", "Data Proyek", "Spesifikasi Klien"). Chatbot akan menggunakan data ini sebagai konteks utama saat menjawab — bukan hanya knowledge umum AI.
 
-**Mini Apps — 45 Tipe Output AI Spesialis:**
+**Mini Apps — modul produktivitas sesuai katalog aktif:**
 
 Mini Apps diorganisasi dalam 5 hub:
 
@@ -588,7 +588,7 @@ Mini Apps diorganisasi dalam 5 hub:
 
 *Plus 12 tipe lainnya dari kategori konstruksi, SKKNI, manajemen, dan operasional*
 
-**Total: 45 tipe Mini App** — terlengkap di kategorinya.
+Jangan menyebut jumlah total tipe Mini App kepada pengguna sebelum katalog aktif diverifikasi.
 
 Cara pakai: Buka tab "Otak Proyek" → Buat template → Isi data instance → Buka "Mini Apps" → Pilih tipe sesuai kebutuhan
 
@@ -1000,7 +1000,7 @@ A: Paste link YouTube → Gustafta otomatis ambil transkrip video → konten dij
 A: Perbaiki system prompt → tambahkan KB yang relevan → turunkan temperature → test ulang. Kualitas output = kualitas input (prompt + KB).
 
 **Q: Apa itu Mini Apps dan ada berapa tipenya?**
-A: Mini Apps adalah output AI spesialis yang bisa digunakan dari chatbot. Tersedia 45 tipe dalam 5 hub: Hub Konstruksi, Hub Pendidikan, Hub Bekerja (Meeting Notes, Contract Drafter, RAB Estimator, KPI Report), Hub Berusaha (Social Media Copy, Sales Script, Cashflow Report, Customer Feedback), dan Hub Kreator (Content Calendar, Video Script, Brand Deal Proposal, Content Analytics). Akses tipe Mini App tergantung paket yang dimiliki.
+A: Mini Apps adalah output produktivitas yang bisa digunakan dari chatbot. Katalog mencakup Hub Konstruksi, Hub Pendidikan, Hub Bekerja (Meeting Notes, Contract Drafter, RAB Estimator, KPI Report), Hub Berusaha (Social Media Copy, Sales Script, Cashflow Report, Customer Feedback), dan Hub Kreator (Content Calendar, Video Script, Brand Deal Proposal, Content Analytics). Akses tipe Mini App tergantung paket yang dimiliki; jangan menyatakan jumlah total tanpa memeriksa katalog aktif.
 
 **Q: Apa saja fitur untuk Kreator Konten?**
 A: Ada Hub Kreator di Mini Apps dengan 4 tools: Content Calendar (editorial calendar mingguan/bulanan), Video Script (script YouTube & podcast), Brand Deal Proposal (proposal brand deal & media kit), Content Analytics (laporan performa konten). Cocok untuk content creator, YouTuber, podcaster, dan profesional media.

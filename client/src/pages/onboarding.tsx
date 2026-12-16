@@ -371,7 +371,7 @@ export default function OnboardingPage() {
                 { icon: Bot, label: "AI Agent dengan system prompt & KB", color: "text-primary" },
                 { icon: Code, label: "Embed code (widget JS + iframe) siap pakai", color: "text-violet-500" },
                 { icon: Globe, label: "URL chat publik per agent", color: "text-blue-500" },
-                { icon: Blocks, label: "45 Mini Apps produktivitas (RAB, kontrak, dll)", color: "text-orange-500" },
+                { icon: Blocks, label: "Mini Apps produktivitas (RAB, kontrak, dll)", color: "text-orange-500" },
                 { icon: BookOpen, label: "Knowledge base 7 tipe upload", color: "text-emerald-500" },
                 { icon: CheckCircle2, label: "Onboarding support via WhatsApp", color: "text-emerald-500" },
               ] as const).map(({ icon: Icon, label, color }) => (

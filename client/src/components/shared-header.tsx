@@ -30,16 +30,17 @@ const PLAN_BADGE_CONFIG: Record<string, { label: string; className: string }> = 
   profesional: { label: "Profesional", className: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30" },
   bisnis:      { label: "Bisnis",      className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30" },
   enterprise:  { label: "Enterprise",  className: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30" },
+  admin_access: { label: "Admin", className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30" },
 };
 
 function PlanBadge() {
-  const { planInfo, isLoading } = useFeatureAccess();
-  if (isLoading || planInfo.status === "unauthenticated" || planInfo.status === "loading") return null;
+  const { planInfo, isLoading, isError } = useFeatureAccess();
+  if (isLoading || isError || planInfo.status === "unauthenticated" || planInfo.status === "loading") return null;
 
-  const planKey = planInfo.plan ?? "free";
+  const planKey = planInfo.adminAccess ? "admin_access" : planInfo.plan ?? "free";
   const cfg = PLAN_BADGE_CONFIG[planKey] ?? PLAN_BADGE_CONFIG.free;
   const isActive = planInfo.status === "active";
-  const isPaid = planInfo.tier > 0;
+  const isPaid = Boolean(planInfo.adminAccess) || planInfo.tier > 0;
   const urgent = isActive && isPaid && planInfo.daysRemaining !== null && planInfo.daysRemaining <= 7;
 
   return (
@@ -49,7 +50,9 @@ function PlanBadge() {
         className={`gap-1 text-[10px] h-6 px-2 cursor-pointer transition-opacity hover:opacity-80 font-semibold ${cfg.className} ${urgent ? "animate-pulse" : ""}`}
         data-testid="badge-plan-header"
         title={
-          isActive && planInfo.daysRemaining !== null
+          planInfo.adminAccess
+            ? "Akses admin — terpisah dari langganan"
+            : isActive && planInfo.daysRemaining !== null
             ? `${cfg.label} — ${planInfo.daysRemaining} hari tersisa`
             : cfg.label
         }
@@ -206,12 +209,12 @@ function ContactTopBar({ partner }: { partner: PartnerBranding | null }) {
         <span className="flex items-center gap-1 font-medium text-foreground/70">
           <Smartphone className="h-3 w-3" /> Hubungi Kami:
         </span>
-        {[
-          { display: contact.display,  link: contact.primary },
-          { display: contact.display2, link: contact.secondary },
+        {contact.isConfigured && [
+          { key: "primary", display: contact.display, link: contact.primary },
+          { key: "secondary", display: contact.display2, link: contact.secondary },
         ].map((n) => (
           <a
-            key={n.link}
+            key={n.key}
             href={`https://wa.me/${n.link}`}
             onClick={() => trackLead({ content_name: "WhatsApp CTA" })}
             target="_blank"

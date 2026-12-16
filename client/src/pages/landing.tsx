@@ -86,27 +86,23 @@ function Capability({ icon: Icon, title, body, href }: { icon: typeof Search; ti
   );
 }
 
-function ExternalToolCard({ step, label, title, body, href, icon: Icon, testId, dark = false }: {
+function ExternalToolCard({ step, label, title, body, href, available = true, icon: Icon, testId, dark = false }: {
   step?: string;
   label?: string;
   title: string;
   body: string;
-  href: string;
+  href?: string;
+  available?: boolean;
   icon: typeof ClipboardCheck;
   testId: string;
   dark?: boolean;
 }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-testid={testId}
-      aria-label={`${title} — buka aplikasi eksternal di tab baru`}
-      className={dark
-        ? "group flex min-h-[240px] flex-col rounded-2xl border border-[#52777d] bg-[#214c5b] p-5 text-[#f7f1e6] transition-transform hover:-translate-y-1"
-        : "group flex min-h-[240px] flex-col rounded-2xl border border-[#d4ded8] bg-[#fffaf1] p-5 transition-transform hover:-translate-y-1 hover:border-[#8baeb0]"}
-    >
+  const canOpen = available && Boolean(href);
+  const className = dark
+    ? "group flex min-h-[240px] flex-col rounded-2xl border border-[#52777d] bg-[#214c5b] p-5 text-[#f7f1e6] transition-transform hover:-translate-y-1"
+    : "group flex min-h-[240px] flex-col rounded-2xl border border-[#d4ded8] bg-[#fffaf1] p-5 transition-transform hover:-translate-y-1 hover:border-[#8baeb0]";
+  const content = (
+    <>
       <div className="flex items-start justify-between gap-4">
         <span className={dark
           ? "flex h-10 w-10 items-center justify-center rounded-xl bg-[#f4c95d] text-[#173847]"
@@ -132,11 +128,15 @@ function ExternalToolCard({ step, label, title, body, href, icon: Icon, testId, 
       <span className={dark
         ? "mt-auto flex items-center gap-2 pt-5 text-xs font-bold text-[#f4c95d]"
         : "mt-auto flex items-center gap-2 pt-5 text-xs font-bold text-[#173847]"}>
-        Buka aplikasi eksternal
-        <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        {canOpen ? "Buka aplikasi eksternal" : "Belum tersedia"}
+        {canOpen && <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />}
       </span>
-    </a>
+    </>
   );
+  if (!canOpen) {
+    return <div role="group" aria-disabled="true" data-testid={testId} aria-label={`${title} — belum tersedia`} className={className}>{content}</div>;
+  }
+  return <a href={href} target="_blank" rel="noopener noreferrer" data-testid={testId} aria-label={`${title} — buka aplikasi eksternal di tab baru`} className={className}>{content}</a>;
 }
 
 export default function Landing() {

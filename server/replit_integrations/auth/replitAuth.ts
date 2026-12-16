@@ -276,16 +276,23 @@ export type AuthenticationResult =
   | { ok: true; userId: string }
   | { ok: false; status: 401 | 403; message: string };
 
+function authenticatedResult(req: any, userId: string): AuthenticationResult {
+  const canonicalUserId = String(userId);
+  req.authenticatedUserId = canonicalUserId;
+  return { ok: true, userId: canonicalUserId };
+}
+
 export async function authenticateRequest(req: any): Promise<AuthenticationResult> {
+  delete req.authenticatedUserId;
+
   // Allow email-session authenticated users through
   if (req.session?.emailUser?.id) {
-    // Inject a synthetic req.user so downstream code can read userId consistently
-    if (!req.user) {
-      req.user = {
-        claims: { sub: req.session.emailUser.id },
-        emailUser: req.session.emailUser,
-      };
-    }
+    // Email-session identity takes precedence when both session types exist.
+    // Keep downstream req.user reads aligned with the identity this checker validates.
+    req.user = {
+      claims: { sub: req.session.emailUser.id },
+      emailUser: req.session.emailUser,
+    };
     const active = await checkUserIsActive(req.session.emailUser.id);
     if (!active) {
       return {
@@ -294,7 +301,7 @@ export async function authenticateRequest(req: any): Promise<AuthenticationResul
         message: "Akun Anda telah dinonaktifkan. Hubungi admin Gustafta.",
       };
     }
-    return { ok: true, userId: String(req.session.emailUser.id) };
+    return authenticatedResult(req, req.session.emailUser.id);
   }
 
   const user = req.user as any;
@@ -317,7 +324,7 @@ export async function authenticateRequest(req: any): Promise<AuthenticationResul
       }
     }
     return userId
-      ? { ok: true, userId: String(userId) }
+      ? authenticatedResult(req, userId)
       : { ok: false, status: 401, message: "Unauthorized" };
   }
 
@@ -340,7 +347,7 @@ export async function authenticateRequest(req: any): Promise<AuthenticationResul
       }
     }
     return userId
-      ? { ok: true, userId: String(userId) }
+      ? authenticatedResult(req, userId)
       : { ok: false, status: 401, message: "Unauthorized" };
   }
 
@@ -359,7 +366,7 @@ export async function authenticateRequest(req: any): Promise<AuthenticationResul
       }
     }
     return userId
-      ? { ok: true, userId: String(userId) }
+      ? authenticatedResult(req, userId)
       : { ok: false, status: 401, message: "Unauthorized" };
   }
 

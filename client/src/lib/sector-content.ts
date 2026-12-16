@@ -85,7 +85,7 @@ export const sectorContentMap: Record<string, SectorContent> = {
       { title: "Operasional Lapangan Harian", description: "DPR otomatis, opname QS, EVM (CPI/SPI), NCR/CAPA, punch list, weekly report ke owner/MK" },
       { title: "Legalitas & Sengketa Konstruksi", description: "Reviewer klausul kritis, dewan sengketa, mediasi BANI, kepailitan/PKPU, pajak & asuransi konstruksi" },
       { title: "Sertifikasi SBU/SKK & ISO", description: "Klasifikasi SBU, eligibility SKK, manajemen LSBU/LSP, ISO 9001/14001/37001 (SMAP), CSMAS K3" },
-      { title: "Project Brain & Mini Apps 45 Tipe", description: "Pusatkan data proyek + 45 tipe Mini App (notulis rapat, drafter kontrak, RAB, KPI, editorial calendar, script video, media kit kreator, cashflow, NPS, rubrik penilaian) untuk tim" },
+      { title: "Project Brain & Mini Apps", description: "Pusatkan data proyek dan gunakan Mini Apps produktivitas (notulis rapat, drafter kontrak, RAB, KPI, editorial calendar, script video, media kit kreator, cashflow, NPS, rubrik penilaian) untuk tim" },
     ],
     research: [
       { value: "10,23%", label: "Sektor konstruksi menyumbang 10,23% terhadap PDB Indonesia (Triwulan I-2024) — pasar besar dengan kompleksitas regulasi tinggi.", source: "BPS, 2024" },

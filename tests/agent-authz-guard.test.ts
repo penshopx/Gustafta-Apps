@@ -88,6 +88,21 @@ test("agent-access-guards mendelegasikan keputusan ke decideAgentMutation/decide
   );
 });
 
+for (const [label, literal] of [
+  ["GET /api/analytics/:agentId/summary", 'app.get("/api/analytics/:agentId/summary"'],
+  ["GET /api/analytics/:agentId", 'app.get("/api/analytics/:agentId"'],
+] as const) {
+  test(`${label} terautentikasi dan dibatasi ke pemilik/admin`, () => {
+    const block = routeBlock(literal);
+    assert.match(block, /isAuthenticated/);
+    assert.match(
+      block,
+      /assertOwnerOrAdminAgent\s*\(\s*req\s*,/,
+      `${label} harus memeriksa kepemilikan server-side sebelum membaca analytics.`,
+    );
+  });
+}
+
 // ── 2. Endpoint mutasi / exfiltration mentah / cost-LLM: wajib assertCanMutateAgent ──
 const STRICT_GUARDED: Array<[string, string]> = [
   ["PATCH /api/agents/:id", 'app.patch("/api/agents/:id"'],

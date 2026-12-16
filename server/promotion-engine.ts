@@ -30,7 +30,7 @@ import {
   productRegistry, packageRegistry, packageProducts,
   storeOrders,
 } from "@shared/schema";
-import { getWaContact } from "./lib/wa-contact";
+import { loadWaContactFromDb } from "./lib/wa-contact";
 import { listMarketNeedsReports } from "./lib/market-needs-report";
 
 // ── Fixed taxonomies ──────────────────────────────────────────────────────────
@@ -445,7 +445,11 @@ async function resolveEligiblePackage(packageId: string): Promise<EligiblePackag
   const [pkg] = await db.select().from(packageRegistry)
     .where(eq(packageRegistry.packageId, packageId)).limit(1);
   if (!pkg) return null;
-  return packageFact(pkg, await visibleCompositionNames(pkg.id));
+  const [names, contact] = await Promise.all([
+    visibleCompositionNames(pkg.id),
+    loadWaContactFromDb(),
+  ]);
+  return packageFact(pkg, names, contact);
 }
 
 async function visibleCompositionNames(packageDbId: number): Promise<string[]> {
@@ -461,14 +465,19 @@ async function visibleCompositionNames(packageDbId: number): Promise<string[]> {
     .map((c) => c.name);
 }
 
-function packageFact(pkg: any, visibleCompositionNames: string[]): EligiblePackageFact | null {
+function packageFact(
+  pkg: any,
+  visibleCompositionNames: string[],
+  contact: { primary: string; secondary: string } | null,
+): EligiblePackageFact | null {
   if (pkg.status !== "ACTIVE") return null;
   if (pkg.gaiaEnabled !== true) return null;
   if (!((pkg.price ?? 0) > 0)) return null;
   if (visibleCompositionNames.length === 0) return null;
+  if (!contact?.primary) return null;
 
   // Live WA order CTA using CURRENT rotated contact (never a build-time value).
-  const wa = getWaContact().primary;
+  const wa = contact.primary;
   const message =
     `Halo Gustafta, saya ingin memesan paket berikut:\n` +
     `\u2022 Paket: ${pkg.name}\n` +
@@ -1118,8 +1127,9 @@ async function loadEligibleFacts(): Promise<EligibleFact[]> {
     const f = productFact(p);
     if (f) facts.push(f);
   }
+  const contact = await loadWaContactFromDb();
   for (const pkg of packages) {
-    const f = packageFact(pkg, await visibleCompositionNames(pkg.id));
+    const f = packageFact(pkg, await visibleCompositionNames(pkg.id), contact);
     if (f) facts.push(f);
   }
   return facts;

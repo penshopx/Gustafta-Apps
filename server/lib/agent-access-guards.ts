@@ -31,6 +31,7 @@ function userIdOf(req: any): string {
   // terisi untuk user login-email — tanpa fallback ini guard salah balas 401.
   // Cermin pola rate-limiter (server/lib/rate-limiter.ts).
   return (
+    req?.authenticatedUserId ||
     (req?.user as any)?.claims?.sub ||
     (req?.user as any)?.id ||
     (req?.session as any)?.emailUser?.id ||

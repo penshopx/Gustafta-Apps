@@ -432,3 +432,10 @@
 .animate-group-open {
   animation: group-open 0.14s ease-out;
 }
+
+/* Never render dead WhatsApp actions while official contacts are unconfigured. */
+a[href^="#wa-contact-unavailable"],
+a[href="https://wa.me/"],
+a[href^="https://wa.me/?"] {
+  display: none !important;
+}

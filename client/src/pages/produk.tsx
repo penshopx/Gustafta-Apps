@@ -172,7 +172,7 @@ const BISNIS_PLANS: BisnisPlan[] = [
     icon: Building2,
     tagline: "Tim 2 akun + 100 slot shared + suite lengkap",
     limits: [
-      { label: "Pesan/bulan", value: "5.000 pesan" },
+      { label: "Kuota pesan/bulan", value: "Menunggu konfirmasi" },
       { label: "Chatbot buat sendiri", value: "100 slot (shared 2 akun)" },
       { label: "Knowledge Base", value: "50 dokumen" },
     ],
@@ -182,7 +182,7 @@ const BISNIS_PLANS: BisnisPlan[] = [
       "100 slot shared antar tim",
       "Custom Domain (3)",
       "Priority Support & Dedicated Manager",
-      "Semua Mini Apps (45 tipe)",
+      "Mini Apps sesuai akses paket",
       "Priority WhatsApp support",
       "Starter Kit (paket perkenalan, add-on lintas-tier) — Panduan Gustafta",
     ],
@@ -203,7 +203,7 @@ const BISNIS_PLANS: BisnisPlan[] = [
 const FITUR_LANJUTAN = [
   {
     icon: LayoutGrid,
-    title: "Mini Apps (45 tipe)",
+    title: "Mini Apps produktivitas",
     color: "text-violet-500",
     border: "border-violet-200 dark:border-violet-800",
     bg: "bg-violet-50/40 dark:bg-violet-950/20",
@@ -535,7 +535,7 @@ function BisnisPaket() {
           ))}
         </div>
         <p className="text-center text-xs text-gray-400 mb-2">
-          45 tipe Mini Apps tersedia · Otomatis disarankan AI sesuai domain chatbot Anda
+          Tipe Mini Apps yang tersedia mengikuti katalog aktif · Otomatis disarankan AI sesuai domain chatbot Anda
         </p>
         <div className="text-center mb-8">
           <a href="/ai-tools" className="inline-flex items-center gap-1.5 text-xs text-violet-600 dark:text-violet-400 hover:underline underline-offset-2 font-medium">
@@ -696,7 +696,7 @@ export default function ProdukPage() {
               { icon: "🎭", label: "Persona AI", sub: "Karakter & gaya" },
               { icon: "⚡", label: "Agentic AI", sub: "Orkestrasi agen" },
               { icon: "🕸️", label: "Multi-Agent", sub: "OpenClaw system" },
-              { icon: "📱", label: "Mini Apps", sub: "45 tipe tersedia" },
+              { icon: "📱", label: "Mini Apps", sub: "Tools produktivitas" },
               { icon: "💬", label: "Widget", sub: "Embed di mana saja" },
               { icon: "📊", label: "Analytics", sub: "Monitor performa" },
             ].map((item) => (

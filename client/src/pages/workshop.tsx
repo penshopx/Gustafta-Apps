@@ -44,7 +44,7 @@ const SESI = [
     headerBg: "bg-violet-100/60 dark:bg-violet-900/30",
     panels: [
       { name: "Agentic AI", desc: "Orkestrasi multi-agen: delegasi tugas ke agen spesialis" },
-      { name: "Mini Apps", desc: "45 tipe tools yang menghasilkan output nyata: dokumen, laporan, kalkulasi" },
+      { name: "Mini Apps", desc: "Tools produktivitas yang menghasilkan output nyata: dokumen, laporan, kalkulasi" },
       { name: "Deliverables", desc: "Konfigurasi output terstruktur yang bisa diunduh klien" },
       { name: "Integrations", desc: "Sambungkan ke WhatsApp, Telegram, dan platform lain" },
       { name: "Broadcast WA", desc: "Pengiriman pesan massal via WhatsApp dari chatbot" },

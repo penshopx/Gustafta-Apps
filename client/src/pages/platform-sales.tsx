@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { PRICING } from "@/data/pricing";
 import { trackLead } from "@/lib/meta-pixel";
+import { platformPlanQuotaIssue, platformPlanQuotaLabel } from "@shared/platform-plan-marketing";
 
 /* Lisensi sekali bayar (sumbu Produk): gratis bila ambil Starter Kit, atau lisensi penuh tanpa Starter Kit */
 const LICENSE_ONETIME = `Starter Kit ${PRICING.starterKit.price} → lisensi Rp 0`;
@@ -47,11 +48,11 @@ const FEATURES = [
     icon: Blocks,
     name: "Mini Apps",
     tagline: "Tools Produktivitas Siap Pakai",
-    desc: "33+ tipe mini apps bawaan yang bisa diaktifkan dalam chatbot: rubrik penilaian, risk register, intake form, work mode selector, studio kompetensi, dan banyak lagi.",
+    desc: "Mini Apps produktivitas yang dapat diaktifkan dalam chatbot: rubrik penilaian, risk register, intake form, work mode selector, studio kompetensi, dan lainnya.",
     color: "text-violet-500",
     bg: "bg-violet-500/10",
     border: "border-violet-500/20",
-    items: ["33+ tipe mini app", "Rubrik & scoring", "Form intake cerdas", "Output PDF/export"],
+    items: ["Katalog Mini Apps produktivitas", "Rubrik & scoring", "Form intake cerdas", "Output PDF/export"],
   },
   {
     icon: PlaySquare,
@@ -103,7 +104,7 @@ const PACKAGES = [
       { text: "Chatbot AI (10 agent)", included: true },
       { text: "Modul Pembelajaran (basic)", included: true },
       { text: "5 Tipe Mini App", included: true },
-      { text: "1.000 pesan AI / bulan", included: true },
+      { text: platformPlanQuotaLabel("starter"), included: true },
       { text: "Starter Kit (paket perkenalan, add-on lintas-tier) — Panduan Gustafta", included: true },
       { text: "E-Course (kursus online)", included: false },
       { text: "Document Generator", included: false },
@@ -130,7 +131,7 @@ const PACKAGES = [
       { text: "Chatbot AI (50 agent)", included: true },
       { text: "Modul Pembelajaran (full)", included: true },
       { text: "15 Tipe Mini App", included: true },
-      { text: "5.000 pesan AI / bulan", included: true },
+      { text: platformPlanQuotaLabel("profesional"), included: true },
       { text: "Starter Kit (paket perkenalan, add-on lintas-tier) — Panduan Gustafta", included: true },
       { text: "E-Course (kursus online)", included: true },
       { text: "Document Generator (10 template)", included: true },
@@ -157,7 +158,7 @@ const PACKAGES = [
       { text: "Chatbot AI (100 slot, 2 sub-akun tim)", included: true },
       { text: "Modul Pembelajaran (full)", included: true },
       { text: "45 Tipe Mini App", included: true },
-      { text: "20.000 pesan AI / bulan", included: true },
+      { text: platformPlanQuotaLabel("bisnis"), included: true },
       { text: "Starter Kit (paket perkenalan, add-on lintas-tier) — Panduan Gustafta", included: true },
       { text: "E-Course tak terbatas", included: true },
       { text: "Document Generator (semua template)", included: true },
@@ -281,7 +282,7 @@ const RESEARCH = [
 /* ─── STATS ─────────────────────────────────────────────────── */
 const STATS = [
   { value: "6", label: "Modul Platform Terintegrasi" },
-  { value: "33+", label: "Tipe Mini App Bawaan" },
+  { value: "Katalog", label: "Mini Apps produktivitas" },
   { value: "900+", label: "Agent AI Siap Pakai" },
   { value: "24/7", label: "Aktif Menghasilkan — Tanpa Batas" },
 ];
@@ -703,8 +704,9 @@ export default function PlatformSalesPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start max-w-7xl mx-auto">
-            {PACKAGES.map((pkg) => (
-              <Card
+            {PACKAGES.map((pkg) => {
+              const quotaIssue = platformPlanQuotaIssue(pkg.id);
+              return <Card
                 key={pkg.id}
                 className={cn("relative border-2 transition-all", pkg.popular ? "border-primary shadow-xl shadow-primary/10 scale-[1.02]" : pkg.colorBorder)}
                 data-testid={`card-package-${pkg.id}`}
@@ -759,24 +761,41 @@ export default function PlatformSalesPage() {
                     ))}
                   </ul>
 
-                  <a
-                    href={pkg.id === "enterprise"
-                      ? waLink("Halo, saya tertarik paket Enterprise Gustafta Apps. Bisa konsultasi?")
-                      : waLink(`Halo, saya tertarik paket ${pkg.name} Gustafta Apps (Lisensi: ${pkg.licenseFee}, Bulanan ${pkg.monthlyFee}). Bagaimana cara mulainya?`)}
-                    target="_blank" rel="noopener noreferrer"
-                  >
-                    <Button
-                      variant={pkg.ctaVariant}
-                      className={cn("w-full", pkg.popular && "bg-primary text-primary-foreground hover:bg-primary/90")}
-                      data-testid={`button-cta-${pkg.id}`}
+                  {quotaIssue ? (
+                    <div className="space-y-2">
+                      <Button
+                        type="button"
+                        variant={pkg.ctaVariant}
+                        className="w-full"
+                        disabled
+                        data-testid={`button-cta-${pkg.id}`}
+                      >
+                        Menunggu konfirmasi kuota
+                      </Button>
+                      <p className="text-[11px] leading-4 text-muted-foreground" role="status">
+                        Sistem menahan pemesanan karena kuota yang dipublikasikan berbeda dari batas akses.
+                      </p>
+                    </div>
+                  ) : (
+                    <a
+                      href={pkg.id === "enterprise"
+                        ? waLink("Halo, saya tertarik paket Enterprise Gustafta Apps. Bisa konsultasi?")
+                        : waLink(`Halo, saya tertarik paket ${pkg.name} Gustafta Apps (Lisensi: ${pkg.licenseFee}, Bulanan ${pkg.monthlyFee}). Bagaimana cara mulainya?`)}
+                      target="_blank" rel="noopener noreferrer"
                     >
-                      {pkg.cta}
-                      <ArrowRight className="h-4 w-4 ml-1" />
-                    </Button>
-                  </a>
+                      <Button
+                        variant={pkg.ctaVariant}
+                        className={cn("w-full", pkg.popular && "bg-primary text-primary-foreground hover:bg-primary/90")}
+                        data-testid={`button-cta-${pkg.id}`}
+                      >
+                        {pkg.cta}
+                        <ArrowRight className="h-4 w-4 ml-1" />
+                      </Button>
+                    </a>
+                  )}
                 </CardContent>
-              </Card>
-            ))}
+              </Card>;
+            })}
           </div>
 
           <p className="text-center text-xs text-muted-foreground mt-6">

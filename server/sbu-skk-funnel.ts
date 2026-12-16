@@ -33,7 +33,7 @@ import {
   type SbuSkkLevel1Result,
 } from "@shared/sbu-skk-level1";
 import { sendEmail } from "./lib/email";
-import { getWaContact } from "./lib/wa-contact";
+import { loadWaContactFromDb } from "./lib/wa-contact";
 import { PostgresRateLimitStore } from "./lib/rate-limiter";
 import { authenticateRequest, isAuthenticated } from "./replit_integrations/auth";
 import { storage } from "./storage";
@@ -1258,8 +1258,15 @@ export function registerSbuSkkFunnelRoutes(app: Express): void {
     }
 
     const offer = OFFER_MAP[offerKey];
+    const waContact = await loadWaContactFromDb();
+    if (!waContact?.primary) {
+      return res.status(503).json({
+        error: "contact_not_configured",
+        message: "Checkout manual belum tersedia karena kontak pemesanan belum dikonfigurasi.",
+      });
+    }
     const orderRef = `SBU-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`;
-    const wa = getWaContact().primary;
+    const wa = waContact.primary;
 
     try {
       await pool.query(

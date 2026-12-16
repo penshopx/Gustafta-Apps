@@ -311,6 +311,14 @@ export default function Store() {
       return;
     }
     // Fallback → WA inquiry
+    if (!contact.isConfigured) {
+      toast({
+        title: "Kontak pemesanan belum tersedia",
+        description: "Admin perlu mengonfigurasi kontak sebelum pesanan manual dapat dilanjutkan.",
+        variant: "destructive",
+      });
+      return;
+    }
     const waMsg = encodeURIComponent(`Halo, saya ingin membeli: *${agent.name}*. Mohon informasi pembelian.`);
     window.open(`https://wa.me/${contact.secondary}?text=${waMsg}`, "_blank");
   };
