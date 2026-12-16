@@ -299,6 +299,7 @@ export interface IStorage {
   countPartnerSeatSubscriptions(partnerId: number): Promise<number>;
   claimPartnerSeat(params: { partnerId: number; agentId: string; seatCapacity: number; email: string; role: CollaboratorRole; invitedBy: string }): Promise<{ status: "granted" | "pending"; reason?: "seat_capacity_full"; seatsUsed?: number }>;
   revokePartnerSeat(params: { partnerId: number; agentId: string; userId?: string; email?: string }): Promise<void>;
+  previewExpiredSubscriptions(): Promise<{ subscriptionIds: string[]; agentIdsToDisable: string[] }>;
   expireSubscriptions(): Promise<number>;
   incrementTrialMessages(subscriptionId: string): Promise<number>;
 
@@ -2001,6 +2002,29 @@ export class MemStorage implements IStorage {
     });
     
     return expiredCount;
+  }
+
+  async previewExpiredSubscriptions(): Promise<{ subscriptionIds: string[]; agentIdsToDisable: string[] }> {
+    const now = Date.now();
+    const expired = [...this.subscriptions.entries()].filter(([, subscription]) =>
+      subscription.status === "active" &&
+      !!subscription.endDate &&
+      new Date(subscription.endDate).getTime() < now
+    );
+    const expiredTrialUsers = new Set(
+      expired
+        .map(([, subscription]) => subscription)
+        .filter((subscription) => subscription.plan === "free_trial")
+        .map((subscription) => subscription.userId)
+        .filter(Boolean)
+    );
+    const agentIdsToDisable = [...this.agents.values()]
+      .filter((agent: any) => expiredTrialUsers.has(agent.userId) && agent.isEnabled)
+      .map((agent: any) => String(agent.id));
+    return {
+      subscriptionIds: expired.map(([id]) => String(id)),
+      agentIdsToDisable,
+    };
   }
 
   async countUserAgents(userId: string): Promise<number> {

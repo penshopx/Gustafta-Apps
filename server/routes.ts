@@ -80,6 +80,7 @@ import {
 } from "./lib/payment-url-migration";
 import { isAuthenticated, invalidateUserActiveCache } from "./replit_integrations/auth";
 import { registerSubscriptionUserRoute } from "./lib/subscription-user-route";
+import { isIsolatedHttpTestRuntime } from "./lib/isolated-test-runtime";
 import { isAgentQuotaAdmin, withAgentCreationQuota } from "./lib/agent-quota";
 import { registerBlueprintEngineRoutes } from "./blueprint-engine-routes";
 import { registerOrganizationEngineRoutes } from "./organization-engine-routes";
@@ -8676,6 +8677,17 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
   // Auto-expire subscriptions (protected - requires auth)
   app.post("/api/subscriptions/expire-check", isAuthenticated, requireAdmin, async (_req, res) => {
     try {
+      const dryRun = _req.query?.dryRun === "true" || _req.body?.dryRun === true;
+      if (dryRun) {
+        const preview = await storage.previewExpiredSubscriptions();
+        return res.json({
+          success: true,
+          dryRun: true,
+          expiredCount: preview.subscriptionIds.length,
+          subscriptionIds: preview.subscriptionIds,
+          agentIdsToDisable: preview.agentIdsToDisable,
+        });
+      }
       const expiredCount = await storage.expireSubscriptions();
       console.log(`Auto-expired ${expiredCount} subscriptions`);
       res.json({ success: true, expiredCount });
@@ -8685,21 +8697,25 @@ Sampaikan dengan natural, misalnya: "Untuk jawaban yang lebih lengkap dan pembua
     }
   });
 
-  // Run expire check on startup
-  (async () => {
-    try {
-      const expiredCount = await storage.expireSubscriptions();
-      if (expiredCount > 0) {
-        console.log(`[Startup] Auto-expired ${expiredCount} subscriptions`);
+  // Production keeps its established expiry behavior pending an owner decision.
+  // Development and isolated test startup never mutate subscription state;
+  // administrators can explicitly inspect with ?dryRun=true or run the job.
+  if (process.env.NODE_ENV === "production" && !isIsolatedHttpTestRuntime()) {
+    void (async () => {
+      try {
+        const expiredCount = await storage.expireSubscriptions();
+        if (expiredCount > 0) {
+          console.log(`[Startup] Auto-expired ${expiredCount} subscriptions`);
+        }
+      } catch (error) {
+        console.error("[Startup] Failed to run expire check:", error);
       }
-    } catch (error) {
-      console.error("[Startup] Failed to run expire check:", error);
-    }
-  })();
+    })();
+  }
 
   // Pre-warm the public Store catalog cache so the first burst of shoppers hits a
   // warm cache instead of a cold, expensive enrich-all-agents query.
-  warmStoreCatalogCache();
+  if (!isIsolatedHttpTestRuntime()) warmStoreCatalogCache();
 
   // ==================== STORE (MARKETPLACE PRODUK CHATBOT) ====================
 
@@ -25075,8 +25091,10 @@ Min 300 kata. Bahasa Indonesia profesional. Sitasi regulasi spesifik domain ini.
   // Awaited so a seed failure surfaces explicitly rather than hiding behind
   // a false-clean boot. If the seed table does not yet exist this will throw
   // and the caller (server/index.ts) must handle it via its top-level catch.
-  await seedContractorLadder();
-  await reconcileContractorL1Ebooks();
+  if (!isIsolatedHttpTestRuntime()) {
+    await seedContractorLadder();
+    await reconcileContractorL1Ebooks();
+  }
 
   // ── Admin Agent System Endpoints ──────────────────────────────────────────
 

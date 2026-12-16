@@ -31,6 +31,7 @@
     "setup:integration-test-db": "tsx scripts/setup-integration-test-database.ts setup",
     "teardown:integration-test-db": "tsx scripts/setup-integration-test-database.ts teardown --confirm-disposable",
     "test:commerce-integration": "bash scripts/test-commerce-integration.sh",
+    "test:isolated-runtime-http": "bash scripts/test-isolated-runtime-http.sh",
     "check:integration-test-db": "tsc -p tests/integration-database.tsconfig.json",
     "test": "npx tsx tests/run.ts && npx vitest run",
     "test:lms-recovery": "tsx --test --test-concurrency=1 tests/lms-test-isolation.test.ts tests/lms-fixture-recovery.test.ts tests/lms-reenroll-certificate.test.ts",

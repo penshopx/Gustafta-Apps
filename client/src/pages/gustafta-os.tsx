@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ArrowLeft, ChevronRight, Sparkles, MessageSquare, Users, Briefcase,
   GraduationCap, Award, Bot, Layers, Building2, Brain, ClipboardList,
@@ -141,7 +142,12 @@ const PILLARS: Pillar[] = [
 const ADMIN_ONLY_HREFS = new Set(["/monitor-marketing"]);
 
 export default function GustaftaOs() {
-  const { data: adminMe } = useQuery<{ isAdmin: boolean; isSuperAdmin: boolean; role: string }>({ queryKey: ["/api/admin/me"] });
+  const { isAuthenticated } = useAuth();
+  const { data: adminMe } = useQuery<{ isAdmin: boolean; isSuperAdmin: boolean; role: string }>({
+    queryKey: ["/api/admin/me"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
   const isAdminUser = adminMe?.isAdmin === true;
   const pillars = PILLARS.map((p) => ({
     ...p,

@@ -3040,6 +3040,36 @@ export class DatabaseStorage implements IStorage {
     return expired.length;
   }
 
+  async previewExpiredSubscriptions(): Promise<{ subscriptionIds: string[]; agentIdsToDisable: string[] }> {
+    const now = new Date();
+    const expired = await db.select({
+      id: subscriptionsTable.id,
+      userId: subscriptionsTable.userId,
+      plan: subscriptionsTable.plan,
+    }).from(subscriptionsTable).where(and(
+      eq(subscriptionsTable.status, "active"),
+      lt(subscriptionsTable.endDate, now),
+    ));
+
+    const trialUserIds = [...new Set(
+      expired
+        .filter((subscription) => subscription.plan === "free_trial")
+        .map((subscription) => subscription.userId)
+        .filter(Boolean),
+    )];
+    const agentsToDisable = trialUserIds.length
+      ? await db.select({ id: agents.id }).from(agents).where(and(
+          inArray(agents.userId, trialUserIds),
+          eq(agents.isEnabled, true),
+        ))
+      : [];
+
+    return {
+      subscriptionIds: expired.map((subscription) => String(subscription.id)),
+      agentIdsToDisable: agentsToDisable.map((agent) => String(agent.id)),
+    };
+  }
+
   async countUserAgents(userId: string): Promise<number> {
     const result = await db.select({ count: sql<number>`count(*)` })
       .from(agents)
