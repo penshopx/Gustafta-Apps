@@ -4,10 +4,12 @@ process.on("SIGHUP", () => {
 
 process.on("unhandledRejection", (reason, promise) => {
   console.error(`${new Date().toLocaleTimeString()} [express] Unhandled Promise Rejection:`, reason);
+  if (process.env.ISOLATED_FULL_BOOT_TEST === "1") process.exit(1);
 });
 
 process.on("uncaughtException", (err) => {
   console.error(`${new Date().toLocaleTimeString()} [express] Uncaught Exception:`, err);
+  if (process.env.ISOLATED_FULL_BOOT_TEST === "1") process.exit(1);
 });
 
 import express, { type Request, Response, NextFunction } from "express";
@@ -15,6 +17,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { invalidateStoreCatalog, registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { writeFile } from "node:fs/promises";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerAudioRoutes } from "./replit_integrations/audio";
 import { storage } from "./storage";
@@ -22,6 +25,13 @@ import { pool } from "./db";
 import { taxonomySlugMigrationSql } from "./taxonomy-slug-migration";
 import { startSchedulerLeaderElection, isSchedulerLeader } from "./lib/scheduler-leader";
 import { shouldCaptureApiResponse } from "./lib/response-log-policy";
+import {
+  assertIsolatedFullBootDatabase,
+  isIsolatedFullBootTestRuntime,
+  isIsolatedFullBootPrepareRuntime,
+  shouldApplyStartupMutations,
+  shouldStartBackgroundWorkers,
+} from "./lib/isolated-test-runtime";
 
 import * as M_knowledgeBase from "./seed-knowledge-base";
 import * as M_regulasi from "./seed-regulasi";
@@ -297,7 +307,7 @@ const seedModuleRegistry: Record<string, any> = {
 // long enough to fail the promote step. Keeping startup fast lets the probe pass.
 
 const app = express();
-app.set("trust proxy", 1);
+app.set("trust proxy", isIsolatedFullBootTestRuntime() ? false : 1);
 const httpServer = createServer(app);
 
 declare module "http" {
@@ -446,7 +456,9 @@ app.use((req, res, next) => {
   next();
 });
 
-const requiredEnvVars = ["DATABASE_URL", "SESSION_SECRET"];
+const requiredEnvVars = isIsolatedFullBootTestRuntime()
+  ? ["DATABASE_URL"]
+  : ["DATABASE_URL", "SESSION_SECRET"];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
     console.error(`Missing required environment variable: ${envVar}`);
@@ -456,12 +468,59 @@ for (const envVar of requiredEnvVars) {
 
 
 (async () => {
+  if (isIsolatedFullBootTestRuntime()) {
+    await assertIsolatedFullBootDatabase(
+      process.env.DATABASE_URL,
+      process.env.TEST_DATABASE_URL,
+      process.env.DATABASE_URL_POOLED,
+      pool,
+    );
+    if (isIsolatedFullBootPrepareRuntime() && !shouldApplyStartupMutations()) {
+      throw new Error("Isolated full-boot preparation requires explicit mutation permission");
+    }
+    if (
+      shouldApplyStartupMutations() &&
+      !isIsolatedFullBootPrepareRuntime()
+    ) {
+      throw new Error("Full-boot mutations are allowed only in isolated preparation mode");
+    }
+    const allowedTestUsers = new Set([
+      "isolated-owner",
+      "isolated-other",
+      "isolated-admin",
+      "isolated-expired-trial",
+    ]);
+    app.use((req: any, _res, next) => {
+      const actor = String(req.get("x-isolated-test-user") || "");
+      const authenticated = allowedTestUsers.has(actor);
+      req.user = authenticated ? { claims: { sub: actor } } : undefined;
+      req.isAuthenticated = () => authenticated;
+      next();
+    });
+    app.get("/__isolated_full_boot_network_probe", async (_req, res) => {
+      try {
+        await fetch("https://isolated-egress-probe.invalid/");
+        res.status(500).json({ blocked: false });
+      } catch (error) {
+        const blocked = error instanceof Error &&
+          error.message.includes("blocked outbound fetch");
+        res.status(blocked ? 200 : 500).json({ blocked });
+      }
+    });
+  }
+
+  if (shouldApplyStartupMutations()) {
   const { kbPublicationHistoryDDL } = await import("./lib/kb-publication-history");
   await pool.query(kbPublicationHistoryDDL);
-  await setupAuth(app);
+  }
+
+  if (!isIsolatedFullBootTestRuntime()) {
+    await setupAuth(app);
+  }
   registerAuthRoutes(app);
   registerAudioRoutes(app);
 
+  if (shouldApplyStartupMutations()) {
   // Fail closed: do not serve taxonomy mutations without global uniqueness.
   await pool.query(taxonomySlugMigrationSql);
 
@@ -1177,14 +1236,20 @@ for (const envVar of requiredEnvVars) {
   } catch (e) {
     console.error(`${new Date().toLocaleTimeString()} [express] SBU-SKK funnel DDL error:`, e);
   }
+  }
 
+  if (shouldApplyStartupMutations()) {
   // Memory ownership is required by every memory read/write. Apply only the
   // additive column before exposing routes; legacy rows remain NULL (unowned).
   // Fail startup rather than serving memory endpoints against an old schema.
   await pool.query("ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS user_id varchar(255)");
   const { ensureLegacyMemoryRecoverySchema } = await import("./lib/legacy-memory-recovery");
   await ensureLegacyMemoryRecoverySchema(pool);
+  }
+
   await registerRoutes(httpServer, app);
+
+  if (shouldApplyStartupMutations()) {
   // Context access must be ready before any chat/DocGen route can serve traffic.
   await pool.query("ALTER TABLE knowledge_bases ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'platform'");
   await pool.query("ALTER TABLE knowledge_bases ADD COLUMN IF NOT EXISTS owner_user_id text");
@@ -1202,9 +1267,13 @@ for (const envVar of requiredEnvVars) {
        OR (kb.file_name LIKE 'ruang_simpan_%' AND kb.description LIKE '%dokumen dari Ruang Simpan Anda')
     )
   `);
-  startDigitalDeliveryOutboxWorker();
-  const { startMarketResearchRequestWorker } = await import("./lib/market-research-requests");
-  startMarketResearchRequestWorker();
+  }
+
+  if (shouldStartBackgroundWorkers()) {
+    startDigitalDeliveryOutboxWorker();
+    const { startMarketResearchRequestWorker } = await import("./lib/market-research-requests");
+    startMarketResearchRequestWorker();
+  }
 
   // ── Boot-time channel health check ──────────────────────────────────────────
   if (!process.env.APP_URL) {
@@ -1227,33 +1296,35 @@ for (const envVar of requiredEnvVars) {
     console.log(`${new Date().toLocaleTimeString()} [Email] ✓ BREVO_API_KEY terkonfigurasi`);
   }
 
-  app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+  if (!isIsolatedFullBootPrepareRuntime()) {
+    app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
 
-    // Error body-parser (mis. JSON rusak) membawa RAW BODY di err.body —
-    // jangan pernah menulis isi body ke log (bisa berisi prompt/data sensitif).
-    if (err?.type === "entity.parse.failed" || err?.body !== undefined) {
-      console.error(`Request body error: ${err?.type || err?.name || "unknown"} status=${status}`);
+      // Error body-parser (mis. JSON rusak) membawa RAW BODY di err.body —
+      // jangan pernah menulis isi body ke log (bisa berisi prompt/data sensitif).
+      if (err?.type === "entity.parse.failed" || err?.body !== undefined) {
+        console.error(`Request body error: ${err?.type || err?.name || "unknown"} status=${status}`);
+      } else {
+        console.error("Internal Server Error:", err);
+      }
+
+      if (res.headersSent) {
+        return next(err);
+      }
+
+      return res.status(status).json({ message });
+    });
+
+    // importantly only setup vite in development and after
+    // setting up all the other routes so the catch-all route
+    // doesn't interfere with the other routes
+    if (process.env.NODE_ENV === "production") {
+      serveStatic(app);
     } else {
-      console.error("Internal Server Error:", err);
+      const { setupVite } = await import("./vite");
+      await setupVite(httpServer, app);
     }
-
-    if (res.headersSent) {
-      return next(err);
-    }
-
-    return res.status(status).json({ message });
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
-  } else {
-    const { setupVite } = await import("./vite");
-    await setupVite(httpServer, app);
   }
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
@@ -1261,14 +1332,25 @@ for (const envVar of requiredEnvVars) {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    async () => {
-      log(`serving on port ${port}`);
+  const prepareFullBoot = isIsolatedFullBootPrepareRuntime();
+  if (isIsolatedFullBootTestRuntime() && !prepareFullBoot) {
+    const shutdown = async () => {
+      await new Promise<void>((resolve) => {
+        httpServer.close(() => resolve());
+        httpServer.closeAllConnections?.();
+      });
+      await pool.end();
+      process.exit(0);
+    };
+    process.once("SIGTERM", () => void shutdown());
+    process.once("SIGINT", () => void shutdown());
+  }
+  const runStartupJobs = async () => {
+      if (prepareFullBoot) {
+        log("ISOLATED_FULL_BOOT_PREPARE_START");
+      } else {
+        log(`serving on port ${port}`);
+      }
 
       // ── AI PROVIDER STATUS ────────────────────────────────────────────────
       try {
@@ -1281,6 +1363,7 @@ for (const envVar of requiredEnvVars) {
         warnMisconfiguredProviders();
       } catch (_) {}
 
+      if (shouldApplyStartupMutations()) {
       // ── ORPHAN CLEANUP — hapus toolboxes/agents yang induknya sudah hilang ──
       // Berlaku di dev & prod sebagai defense-in-depth. Idempoten: hanya menghapus baris yang
       // big_idea_id/series_id-nya tidak lagi punya induk valid; aman dijalankan tiap boot.
@@ -3065,8 +3148,39 @@ Data yang belum tersedia akan saya estimasi dengan standar industri dan ditandai
         log("[MultiClawAdminOverrides] Error reapplying saved configuration: " + (err as Error).message);
       }
 
-      await startSchedulerLeaderElection();
-      startScheduler();
+      }
+
+      if (shouldStartBackgroundWorkers()) {
+        await startSchedulerLeaderElection();
+        startScheduler();
+      }
+
+      if (isIsolatedFullBootTestRuntime() && !prepareFullBoot) {
+        const address = httpServer.address();
+        const readyFile = process.env.ISOLATED_FULL_BOOT_READY_FILE;
+        if (!address || typeof address === "string" || !readyFile) {
+          throw new Error("Isolated full boot requires an HTTP address and ready-file path");
+        }
+        await writeFile(readyFile, String(address.port), { mode: 0o600 });
+        log("ISOLATED_FULL_BOOT_READY");
+      }
+  };
+
+  if (prepareFullBoot) {
+    await runStartupJobs();
+    await pool.end();
+    log("ISOLATED_FULL_BOOT_PREPARE_COMPLETE");
+    process.exit(0);
+  }
+
+  httpServer.listen(
+    {
+      port,
+      host: isIsolatedFullBootTestRuntime() ? "127.0.0.1" : "0.0.0.0",
+      reusePort: !isIsolatedFullBootTestRuntime(),
+    },
+    () => {
+      void runStartupJobs();
     },
   );
 })();

@@ -14,16 +14,22 @@ if (!baseUrl || !dbUrl) throw new Error("The isolated HTTP runner must provide l
 const pool = new pg.Pool({ connectionString: dbUrl, max: 1, connectionTimeoutMillis: 3000 });
 
 before(async () => {
-  const health = await fetch(`${baseUrl}/__isolated_test_health`);
+  const isFullBootServer = process.env.ISOLATED_FULL_BOOT_TEST === "1";
+  const health = await fetch(
+    `${baseUrl}${isFullBootServer ? "/health" : "/__isolated_test_health"}`,
+  );
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), { ready: true, isolated: true });
+  assert.deepEqual(
+    await health.json(),
+    isFullBootServer ? { status: "ok" } : { ready: true, isolated: true },
+  );
   const identity = await pool.query("SELECT current_database() AS name");
+  assert.equal(identity.rows[0]?.name, new URL(dbUrl).pathname.slice(1));
   const marker = await pool.query(
     `SELECT marker FROM public.integration_test_isolation_guard
      WHERE marker = $1`,
     ["dedicated-disposable-integration-database"],
   );
-  assert.equal(identity.rows[0]?.name, "gustafta_isolated_runtime_integration_test");
   assert.equal(marker.rowCount, 1);
 });
 
@@ -113,7 +119,10 @@ test("admin role remains separate from Enterprise subscription and keeps admin r
   assert.equal((await nonAdmin.json()).isAdmin, false);
 });
 
-test("server startup does not expire synthetic subscriptions; dry-run is read-only and explicit expiry works", async () => {
+test("server startup does not expire synthetic subscriptions; dry-run is read-only and explicit expiry works", {
+  skip: process.env.ISOLATED_FULL_BOOT_TEST === "1" &&
+    process.env.ISOLATED_RUN_EXPIRY_TEST !== "1",
+}, async () => {
   const before = await pool.query(
     `SELECT s.status, a.is_enabled
      FROM subscriptions_new s

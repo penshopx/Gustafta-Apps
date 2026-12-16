@@ -80,7 +80,10 @@ import {
 } from "./lib/payment-url-migration";
 import { isAuthenticated, invalidateUserActiveCache } from "./replit_integrations/auth";
 import { registerSubscriptionUserRoute } from "./lib/subscription-user-route";
-import { isIsolatedHttpTestRuntime } from "./lib/isolated-test-runtime";
+import {
+  isIsolatedHttpTestRuntime,
+  shouldApplyStartupMutations,
+} from "./lib/isolated-test-runtime";
 import { isAgentQuotaAdmin, withAgentCreationQuota } from "./lib/agent-quota";
 import { registerBlueprintEngineRoutes } from "./blueprint-engine-routes";
 import { registerOrganizationEngineRoutes } from "./organization-engine-routes";
@@ -25091,7 +25094,7 @@ Min 300 kata. Bahasa Indonesia profesional. Sitasi regulasi spesifik domain ini.
   // Awaited so a seed failure surfaces explicitly rather than hiding behind
   // a false-clean boot. If the seed table does not yet exist this will throw
   // and the caller (server/index.ts) must handle it via its top-level catch.
-  if (!isIsolatedHttpTestRuntime()) {
+  if (shouldApplyStartupMutations()) {
     await seedContractorLadder();
     await reconcileContractorL1Ebooks();
   }

@@ -5,10 +5,15 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
+import { isIsolatedFullBootTestRuntime } from "./lib/isolated-test-runtime";
 
 const viteLogger = createLogger();
 
 export async function setupVite(server: Server, app: Express) {
+  const isolatedCacheDir = process.env.ISOLATED_VITE_CACHE_DIR;
+  if (isIsolatedFullBootTestRuntime() && !isolatedCacheDir) {
+    throw new Error("Isolated full boot requires a temporary Vite cache directory");
+  }
   const serverOptions = {
     middlewareMode: true,
     hmr: { server, path: "/vite-hmr" },
@@ -23,7 +28,9 @@ export async function setupVite(server: Server, app: Express) {
     configFile: false,
     // Test fixtures use Vite's default cache directory. Isolate the app's
     // optimizer so parallel fixtures cannot replace the app's dependency graph.
-    cacheDir: path.resolve(import.meta.dirname, "..", "node_modules", ".vite-app"),
+    cacheDir: isIsolatedFullBootTestRuntime()
+      ? path.resolve(isolatedCacheDir!)
+      : path.resolve(import.meta.dirname, "..", "node_modules", ".vite-app"),
     customLogger: {
       ...viteLogger,
       error: (msg, options) => {

@@ -22,8 +22,9 @@ Peta siklus 9 tahap jangka panjang (tidak semua tahap sudah diimplementasi): Mas
 
 ## Replit Setup Notes
 - **Database**: the app uses `DATABASE_URL_POOLED` when configured, otherwise `DATABASE_URL`. Replit currently classifies the workspace `DATABASE_URL` as external; that classification does not prove whether it is isolated from production or contains customer data. Never restart or write to it for tests. Use the disposable local PostgreSQL harness documented in `docs/isolated-runtime-http.md`.
+- **Development boot side effects**: ordinary `NODE_ENV=development` startup no longer applies database DDL/repairs/seeds or starts background workers automatically. Do not enable `ISOLATED_FULL_BOOT_APPLY` against the workspace database; it is reserved for the disposable full-boot harness. Development workers require the explicit `GUSTAFTA_START_BACKGROUND_WORKERS=1` opt-in and may make provider calls.
 - **Workflow command**: The Replit workflow runs `NODE_ENV=development npx tsx server/index.ts` (equivalent to `npm run dev`) because `tsx` is a local devDependency and must be invoked via `npx` in the Replit shell environment.
-- **After fresh clone/import**: Run `npm ci`; on a fresh, empty development database, run `npm run db:push` to create the schema; then start the `Start application` workflow.
+- **After fresh clone/import**: Run `npm ci`. Only provision a database after its identity and emptiness are independently confirmed; the workspace database is currently unclassified beyond “external.” Then start the `Start application` workflow.
 - **Required runtime configuration**: Replit provides `DATABASE_URL`; set `SESSION_SECRET` in Replit Secrets. AI features need at least one of: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `QWEN_API_KEY`.
 
 ## Run & Operate
@@ -31,6 +32,7 @@ Peta siklus 9 tahap jangka panjang (tidak semua tahap sudah diimplementasi): Mas
 - **Build/rilis**: `npm run build` menjalankan `npm run check` terlebih dahulu; jika pemeriksaan tipe gagal, build berhenti sebelum bundling. Konfigurasi publish Replit (`.replit`), `build-prod.sh`, dan Nixpacks memakai perintah build ini.
 - **Typecheck mandiri**: `npm run check`
 - **Run Tests**: `npx tsx --test tests/*.test.ts` (Node built-in `node:test`; tidak ada script `npm test`). Contoh regresi authz: `npx tsx --test tests/agent-authz-guard.test.ts`
+- **Isolated full-boot verification**: `npm run test:isolated-full-boot` creates a fresh local PostgreSQL cluster, starts `server/index.ts` twice, and removes the cluster afterward. It does not use the workspace database.
 - **Codegen (Drizzle)**: `npx drizzle-kit generate` · **DB Push**: `npx drizzle-kit push`
 - **Environment Variables**: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY` (Midtrans, legacy)
 
