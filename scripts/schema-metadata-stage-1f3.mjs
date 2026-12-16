@@ -205,6 +205,9 @@ const SECTIONS = [
       ORDER BY ns.nspname, cls.relname, pol.polname
     `,
   },
+  {
+    name: "migration_identities",
+  },
 ];
 
 function parseArgs(argv) {
@@ -298,7 +301,6 @@ async function loadClient() {
 }
 
 async function runNetworkGuardProbe(socketDir, port) {
-  installOfflineNetworkGuard(socketDir, port);
   const socket = new net.Socket();
   let blocked = false;
   try {
@@ -316,6 +318,9 @@ async function runNetworkGuardProbe(socketDir, port) {
 }
 
 async function migrationIdentities(client) {
+  // drizzle.config.ts does not override migrations.schema/table. The installed
+  // drizzle-kit config contract documents PostgreSQL's default as
+  // drizzle.__drizzle_migrations.
   const metadata = await client.query(`
     SELECT a.attname AS column_name, t.typname AS type_name
     FROM pg_catalog.pg_class c
@@ -329,14 +334,21 @@ async function migrationIdentities(client) {
       AND NOT a.attisdropped
     ORDER BY a.attnum
   `);
+  if (metadata.rowCount === 0) {
+    return {
+      status: "absent",
+      candidate: "drizzle.__drizzle_migrations",
+      identities: [],
+    };
+  }
   const columns = new Map(metadata.rows.map((row) => [row.column_name, row.type_name]));
   const usable =
     columns.get("hash") === "text" &&
     (columns.get("created_at") === "int8" || columns.get("created_at") === "int4");
   if (!usable) {
     return {
-      available: false,
-      reason: metadata.rowCount ? "expected_columns_or_types_not_confirmed" : "table_not_found",
+      status: "uncertain",
+      candidate: "drizzle.__drizzle_migrations",
       identities: [],
     };
   }
@@ -345,7 +357,11 @@ async function migrationIdentities(client) {
     FROM drizzle.__drizzle_migrations
     ORDER BY created_at
   `);
-  return { available: true, identities: identities.rows };
+  return {
+    status: "present",
+    candidate: "drizzle.__drizzle_migrations",
+    identities: identities.rows,
+  };
 }
 
 async function runInspection({ mode, failureAfter }) {
@@ -406,19 +422,32 @@ async function runInspection({ mode, failureAfter }) {
       currentSection = section.name;
       let result;
       if (failureAfter === section.name) {
-        result = await client.query("SELECT pg_catalog.nonexistent_stage1f3_column");
+        result = await client.query(`
+          SELECT probe.missing_stage1f5_column
+          FROM (SELECT 1 AS existing_stage1f5_column) AS probe
+        `);
       } else if (section.name === "migration_identities") {
         result = await migrationIdentities(client);
       } else {
         result = await client.query(section.sql);
       }
-      const records = section.name === "migration_identities" ? result : result.rows;
-      sections.push({
-        name: section.name,
-        status: "success",
-        rowCount: Array.isArray(records) ? records.length : result.rowCount,
-        records,
-      });
+      if (section.name === "migration_identities") {
+        sections.push({
+          name: section.name,
+          status: "success",
+          migrationIdentityStatus: result.status,
+          candidate: result.candidate,
+          identityCount: result.identities.length,
+          records: result.identities,
+        });
+      } else {
+        sections.push({
+          name: section.name,
+          status: "success",
+          rowCount: result.rows.length,
+          records: result.rows,
+        });
+      }
     }
   } catch (error) {
     const failedSection = currentSection;
