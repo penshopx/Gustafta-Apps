@@ -274,7 +274,8 @@ function installOfflineNetworkGuard(socketDir, port) {
   net.Socket.prototype.connect = function guardedConnect(...args) {
     const first = args[0];
     const socketPath =
-      typeof first === "string" && args.length === 1
+      typeof first === "string" &&
+      (args.length === 1 || (args.length === 2 && args[1] === undefined))
         ? first
         : first && typeof first === "object"
           ? first.path
@@ -354,6 +355,7 @@ async function runInspection({ mode, failureAfter }) {
   let readOnlyConfirmed = false;
   let rollbackConfirmed = false;
   let clientClosed = false;
+  let connectionErrorObserved = false;
   let version = null;
   let currentSection = "connection";
   const sections = [];
@@ -379,6 +381,12 @@ async function runInspection({ mode, failureAfter }) {
     }
 
     client = new Client(config);
+    client.on("error", () => {
+      connectionErrorObserved = true;
+    });
+    client.connection?.stream?.on("error", () => {
+      connectionErrorObserved = true;
+    });
     await client.connect();
     connected = true;
     await client.query("BEGIN TRANSACTION READ ONLY");
@@ -452,6 +460,7 @@ async function runInspection({ mode, failureAfter }) {
       sections.length === SECTIONS.length &&
       sections.every((section) => section.status === "success"),
     retries: 0,
+    connectionErrorObserved,
     rollbackAttempted: transactionStarted,
     rollbackConfirmed,
     clientClosed,
