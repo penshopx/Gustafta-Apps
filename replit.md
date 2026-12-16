@@ -21,10 +21,10 @@ Peta siklus 9 tahap jangka panjang (tidak semua tahap sudah diimplementasi): Mas
 - **Pekerjaan mobile dipending** sampai pemilik proyek secara eksplisit mengaktifkannya kembali. Jangan memulai fitur, aplikasi, atau optimasi khusus mobile sebagai pekerjaan lanjutan sementara arahan ini berlaku.
 
 ## Replit Setup Notes
-- **Database**: Uses external PostgreSQL via `DATABASE_URL` secret (no local `postgresql-16` module needed).
+- **Database**: PostgreSQL connection comes from `DATABASE_URL`; this Replit workspace uses its managed development database, provided at runtime.
 - **Workflow command**: The Replit workflow runs `NODE_ENV=development npx tsx server/index.ts` (equivalent to `npm run dev`) because `tsx` is a local devDependency and must be invoked via `npx` in the Replit shell environment.
-- **After fresh clone/import**: Run `bash scripts/install-hooks.sh` once to install git pre-commit hooks, then set required secrets (see `.env.example`).
-- **Required secrets**: `DATABASE_URL`, `SESSION_SECRET`. AI features need at least one of: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `QWEN_API_KEY`.
+- **After fresh clone/import**: Run `npm ci`; on a fresh, empty development database, run `npm run db:push` to create the schema; then start the `Start application` workflow.
+- **Required runtime configuration**: Replit provides `DATABASE_URL`; set `SESSION_SECRET` in Replit Secrets. AI features need at least one of: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `QWEN_API_KEY`.
 
 ## Run & Operate
 - **Run Development Server**: `npm run dev`
@@ -178,6 +178,11 @@ Semua pakai `PremiumPageGuard` feature="advanced_ai_tools" requiredPlan="profesi
 - **Secrets currently set**: `SESSION_SECRET`, `BREVO_API_KEY`, `SCALEV_API_KEY`. Env vars (shared): `ADMIN_EMAILS`, `ADMIN_USER_IDS`, `BREVO_SENDER_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SUPERADMIN_EMAILS`.
 - **Not yet set**: `OPENAI_API_KEY` (AI chat/embeddings won't work), `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `MIDTRANS_SERVER_KEY`/`MIDTRANS_CLIENT_KEY`, `TENDER_INGEST_KEY`.
 - After any re-import: run `npm install`, then `npx drizzle-kit push`, then restart the "Start application" workflow.
+
+## Replit setup (2026-12-16)
+- Installed locked dependencies with `npm ci` and initialized the empty Replit-managed development database with `npm run db:push`.
+- The `Start application` workflow runs `NODE_ENV=development npx tsx server/index.ts` on port 5000. `/health` returns `{"status":"ok"}` and the public landing page renders in Preview.
+- `SESSION_SECRET` is present. No AI provider key or `BREVO_API_KEY` is configured, so AI responses and email/OTP delivery need provider credentials.
 
 ## ⚠️ Secrets checklist — WAJIB setelah setiap re-import
 **JANGAN pernah tempel API key ke `.replit` atau file apapun yang masuk git.**

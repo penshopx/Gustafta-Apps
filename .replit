@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web", "python-3.12"]
+modules = ["nodejs-20", "web", "python-3.12", "postgresql-16"]
 run = "npm run dev"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
@@ -170,10 +170,8 @@ SMTP_PORT = "587"
 SUPERADMIN_EMAILS = "penshopx@gmail.com"
 SUPABASE_URL = "https://jehmmndmrqyrififkqux.supabase.co"
 NOTIFICATION_PHONE = "081287941900"
-NOTIFICATION_WEBHOOK_URL = "https://gustafta.my.id/api/notify-fonnte?key=98769346a8ad80072d68973c680d4db6"
 PAYMENT_BASE_URL = "https://bayar.dokumenproyek.com"
 VITE_PAYMENT_BASE_URL = "https://bayar.dokumenproyek.com"
-NOTIFY_WEBHOOK_KEY = "98769346a8ad80072d68973c680d4db6"
 SCALEV_STORE_UNIQUE_ID = "store_Q6KHvqE8njFjGsS44N7wcP8d"
 
 [[ports]]
