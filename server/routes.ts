@@ -1232,6 +1232,7 @@ function getGuestFingerprint(req: any, agentId: string): string {
 }
 
 function getGuestUsage(fingerprint: string): number {
+  pruneGuestMessageTrackerIfNeeded();
   const today = new Date().toISOString().split("T")[0];
   const entry = guestMessageTracker.get(fingerprint);
   if (!entry || entry.lastReset !== today) {
@@ -1241,6 +1242,7 @@ function getGuestUsage(fingerprint: string): number {
 }
 
 function incrementGuestUsage(fingerprint: string): number {
+  pruneGuestMessageTrackerIfNeeded();
   const today = new Date().toISOString().split("T")[0];
   const entry = guestMessageTracker.get(fingerprint);
   if (!entry || entry.lastReset !== today) {
@@ -1251,16 +1253,16 @@ function incrementGuestUsage(fingerprint: string): number {
   return entry.count;
 }
 
-// .unref(): timer pembersih ini tak boleh menahan event loop tetap hidup.
-// Server HTTP yang menjaga proses tetap jalan di produksi; di test/skrip
-// pendek, proses bisa exit bersih setelah server ditutup.
-setInterval(() => {
+let guestMessageTrackerPrunedAt = 0;
+function pruneGuestMessageTrackerIfNeeded(): void {
+  const now = Date.now();
+  if (now - guestMessageTrackerPrunedAt < 60 * 60 * 1000) return;
+  guestMessageTrackerPrunedAt = now;
   const today = new Date().toISOString().split("T")[0];
-  const entries = Array.from(guestMessageTracker.entries());
-  for (const [key, val] of entries) {
+  for (const [key, val] of guestMessageTracker) {
     if (val.lastReset !== today) guestMessageTracker.delete(key);
   }
-}, 60 * 60 * 1000).unref();
+}
 
 const KNOWN_PROJECT_BRAIN_KEYS = [
   "project_name", "project_type", "project_stage", "location", "owner_client",

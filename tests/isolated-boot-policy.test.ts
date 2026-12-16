@@ -31,6 +31,9 @@ test("development startup does not apply database mutations or start workers by 
   delete process.env.GUSTAFTA_START_BACKGROUND_WORKERS;
   assert.equal(shouldApplyStartupMutations(), false);
   assert.equal(shouldStartBackgroundWorkers(), false);
+  process.env.GUSTAFTA_START_BACKGROUND_WORKERS = "1";
+  assert.equal(shouldStartBackgroundWorkers(), true);
+  delete process.env.GUSTAFTA_START_BACKGROUND_WORKERS;
 });
 
 test("only explicit isolated full-boot apply enables test startup mutations", () => {

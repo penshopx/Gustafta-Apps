@@ -25,6 +25,7 @@ import { pool } from "./db";
 import { taxonomySlugMigrationSql } from "./taxonomy-slug-migration";
 import { startSchedulerLeaderElection, isSchedulerLeader } from "./lib/scheduler-leader";
 import { shouldCaptureApiResponse } from "./lib/response-log-policy";
+import { startRateLimitCleanupWorker } from "./lib/rate-limiter";
 import {
   assertIsolatedFullBootDatabase,
   isIsolatedFullBootTestRuntime,
@@ -1270,6 +1271,7 @@ for (const envVar of requiredEnvVars) {
   }
 
   if (shouldStartBackgroundWorkers()) {
+    startRateLimitCleanupWorker();
     startDigitalDeliveryOutboxWorker();
     const { startMarketResearchRequestWorker } = await import("./lib/market-research-requests");
     startMarketResearchRequestWorker();
@@ -3160,6 +3162,9 @@ Data yang belum tersedia akan saya estimasi dengan standar industri dan ditandai
         const readyFile = process.env.ISOLATED_FULL_BOOT_READY_FILE;
         if (!address || typeof address === "string" || !readyFile) {
           throw new Error("Isolated full boot requires an HTTP address and ready-file path");
+        }
+        if (process.env.ISOLATED_BOOT_EFFECTS_FILE) {
+          process.env.ISOLATED_BOOT_EFFECTS_PHASE = "serving";
         }
         await writeFile(readyFile, String(address.port), { mode: 0o600 });
         log("ISOLATED_FULL_BOOT_READY");

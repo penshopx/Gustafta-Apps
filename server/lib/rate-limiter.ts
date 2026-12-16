@@ -6,6 +6,7 @@ import {
   type ClientRateLimitInfo,
 } from "express-rate-limit";
 import type { Request, Response } from "express";
+import { shouldStartBackgroundWorkers } from "./isolated-test-runtime";
 
 const ADMIN_USER_IDS = (process.env.ADMIN_USER_IDS || "")
   .split(",")
@@ -450,27 +451,30 @@ export async function chatAgentIdRateLimiter(
   return next();
 }
 
-// BACKSTOP: pembersih terjadwal di store bersama. Jalur pembersihan UTAMA kini
-// dipicu lalu-lintas (delete-on-write di `PostgresRateLimitStore.hit`), jadi
-// interval ini hanya jaring pengaman untuk baris yatim saat lalu-lintas sepi.
-// Memangkas per-BATCH (via `pruneExpired`, dibatasi LIMIT) berulang sampai
-// backlog habis agar tidak mengunci tabel dalam satu DELETE raksasa. Idempoten &
-// aman dari banyak instance. .unref(): timer tak boleh menahan event loop hidup.
-setInterval(
-  async () => {
-    try {
-      let deleted = 0;
-      // Kuras backlog per batch; batasi jumlah putaran agar satu tick tidak
-      // berjalan tanpa henti bila churn sangat tinggi (sisanya diambil tick
-      // berikut / delete-on-write).
-      for (let i = 0; i < 50; i++) {
-        deleted = await defaultSharedStore.pruneExpired(Date.now());
-        if (deleted < PRUNE_BATCH_LIMIT) break;
+let rateLimitCleanupTimer: ReturnType<typeof setInterval> | undefined;
+
+/**
+ * Backstop for expired shared rate-limit rows. Start it with the other
+ * background workers, never as an import-time side effect.
+ */
+export function startRateLimitCleanupWorker(): boolean {
+  if (!shouldStartBackgroundWorkers() || rateLimitCleanupTimer) return false;
+  rateLimitCleanupTimer = setInterval(
+    async () => {
+      try {
+        let deleted = 0;
+        // Bounded batches avoid one large delete locking the table for too long.
+        for (let i = 0; i < 50; i++) {
+          deleted = await defaultSharedStore.pruneExpired(Date.now());
+          if (deleted < PRUNE_BATCH_LIMIT) break;
+        }
+      } catch {
+        // Best-effort cleanup; request-time cleanup remains available.
       }
-    } catch {
-      // Bersih-bersih bersifat best-effort; abaikan error sementara.
-    }
-    memoryFallbackStore.cleanup();
-  },
-  2 * 60 * 1000
-).unref();
+      memoryFallbackStore.cleanup();
+    },
+    2 * 60 * 1000,
+  );
+  rateLimitCleanupTimer.unref();
+  return true;
+}

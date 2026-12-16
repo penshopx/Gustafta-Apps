@@ -13,6 +13,7 @@ import { authenticateRequest } from "./replit_integrations/auth";
 import { downloadFile } from "./lib/object-storage";
 import { ruangSimpanUpload, ingestRuangSimpanFile } from "./ruang-simpan-routes";
 import { rsConnectionAuditDDL } from "./lib/rs-connection-audit";
+import { shouldApplyStartupMutations } from "./lib/isolated-test-runtime";
 
 const profileSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -262,7 +263,9 @@ async function logAppAccess(fileId: string, owner: string, connectionId: string,
 }
 
 export async function registerRuangSimpanAppApi(app: Express): Promise<void> {
-  // Idempotent boot migration: endpoints must not be served against an old schema.
+  // Keep schema preparation out of ordinary development route registration.
+  // Production behavior is unchanged; isolated tests opt in only during preparation.
+  if (shouldApplyStartupMutations()) {
   await pool.query(`CREATE TABLE IF NOT EXISTS ruang_simpan_company_profiles (
     owner_user_id varchar(255) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     name varchar(200) NOT NULL, nib varchar(32) NOT NULL DEFAULT '',
@@ -317,6 +320,7 @@ export async function registerRuangSimpanAppApi(app: Express): Promise<void> {
   await pool.query(`CREATE INDEX IF NOT EXISTS ruang_simpan_profile_changes_owner_idx
     ON ruang_simpan_profile_changes(owner_user_id, changed_at DESC)`);
   await pool.query(rsConnectionAuditDDL);
+  }
 
   app.get("/api/ruang-simpan/app-connections/history", authenticatedOwner, async (_req, res) => {
     res.setHeader("Cache-Control", "private, no-store");

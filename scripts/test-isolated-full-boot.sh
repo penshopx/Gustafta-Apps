@@ -13,6 +13,8 @@ db_started=0
 database_setup=0
 server_pid=""
 db_url=""
+active_effects_file=""
+active_server_log=""
 
 stop_server() {
   if [[ -n "$server_pid" ]]; then
@@ -135,11 +137,15 @@ report_missing_pdf_source() {
 start_full_server() {
   local label="$1"
   local ready_file="$tmpdir/$label.ready"
+  local effects_file="$tmpdir/$label-boot-effects.jsonl"
   local log_file="$tmpdir/$label.log"
+  active_effects_file="$effects_file"
+  active_server_log="$log_file"
 
   env -i PATH="$PATH" HOME="$tmpdir" NODE_ENV=test ISOLATED_FULL_BOOT_TEST=1 \
     DATABASE_URL="$db_url" TEST_DATABASE_URL="$db_url" \
     PORT=0 ISOLATED_FULL_BOOT_READY_FILE="$ready_file" \
+    ISOLATED_BOOT_EFFECTS_FILE="$effects_file" ISOLATED_BOOT_EFFECTS_ASSERT_CLEAN=1 \
     ISOLATED_VITE_CACHE_DIR="$tmpdir/$label-vite-cache" \
     node --import tsx --import ./tests/fixtures/isolated-runtime-network.mjs \
     server/index.ts >"$log_file" 2>&1 &
@@ -154,6 +160,13 @@ start_full_server() {
         return 1
       }
       export ISOLATED_HTTP_BASE_URL="http://127.0.0.1:$http_port"
+      if [[ -s "$effects_file" ]]; then
+        echo "$label attempted a boot-time database mutation, cleanup sweep, or application timer." >&2
+        cat "$effects_file" >&2
+        tail -50 "$log_file" >&2
+        return 1
+      fi
+      echo "$label boot-effect instrumentation recorded no DDL/DML, upload-cleanup query, or application interval."
       echo "$label full server ready on loopback."
       return 0
     fi
@@ -171,10 +184,19 @@ start_full_server() {
 }
 
 run_boot_http_tests() {
-  env -i PATH="$PATH" HOME="$tmpdir" NODE_ENV=test ISOLATED_FULL_BOOT_TEST=1 \
+  if ! env -i PATH="$PATH" HOME="$tmpdir" NODE_ENV=test ISOLATED_FULL_BOOT_TEST=1 \
     TEST_DATABASE_URL="$db_url" ISOLATED_HTTP_BASE_URL="$ISOLATED_HTTP_BASE_URL" \
     node --import tsx --import ./tests/fixtures/isolated-runtime-network.mjs \
-    --test tests/isolated-full-boot-http.test.ts tests/isolated-runtime-http.test.ts
+    --test tests/isolated-full-boot-http.test.ts tests/isolated-runtime-http.test.ts; then
+    echo "Last server output before the isolated HTTP failure:" >&2
+    tail -80 "$active_server_log" >&2
+    return 1
+  fi
+  if [[ -s "$active_effects_file" ]]; then
+    echo "Serving process attempted a startup mutation, cleanup sweep, or application interval." >&2
+    cat "$active_effects_file" >&2
+    return 1
+  fi
 }
 
 echo "=== Snapshot before explicit application database preparation ==="
@@ -182,6 +204,11 @@ take_snapshot before-preparation
 
 echo "=== Explicit DDL, repair, and reference-seed preparation before server boot ==="
 prepare_application_data
+echo "=== Cleanup worker policy and synthetic-only cleanup verification ==="
+env -i PATH="$PATH" HOME="$tmpdir" NODE_ENV=test ISOLATED_FULL_BOOT_TEST=1 \
+  DATABASE_URL="$db_url" TEST_DATABASE_URL="$db_url" \
+  node --import tsx --import ./tests/fixtures/isolated-runtime-network.mjs \
+  --test tests/isolated-upload-cleanup.test.ts
 take_snapshot after-preparation
 
 echo "=== First full server/index.ts boot with all startup mutations disabled ==="

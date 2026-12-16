@@ -10,6 +10,7 @@ import type { Express } from "express";
 import { pool } from "./db";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { z } from "zod";
+import { shouldApplyStartupMutations } from "./lib/isolated-test-runtime";
 
 type QueryPool = Pick<typeof pool, "query">;
 
@@ -135,7 +136,9 @@ export async function ensureRuangProyekTable(dbPool: QueryPool = pool) {
 }
 
 export function registerRuangProyekRoutes(app: Express, dbPool: QueryPool = pool) {
-  ensureRuangProyekTable(dbPool).catch((e) => console.error("[RuangProyek] ensure table failed:", e));
+  if (shouldApplyStartupMutations()) {
+    ensureRuangProyekTable(dbPool).catch((e) => console.error("[RuangProyek] ensure table failed:", e));
+  }
   // ── List proyek milik user ──
   app.get("/api/ruang-proyek/projects", isAuthenticated, async (req: any, res) => {
     const userId = extractUid(req, res);

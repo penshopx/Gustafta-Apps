@@ -183,6 +183,7 @@ function getGuestKey(req: any): string {
 }
 
 function getGuestCount(key: string): number {
+  pruneGuestLegalTrackerIfNeeded();
   const today = new Date().toISOString().split("T")[0];
   const entry = guestLegalTracker.get(key);
   if (!entry || entry.lastReset !== today) return 0;
@@ -190,6 +191,7 @@ function getGuestCount(key: string): number {
 }
 
 function incrementGuestCount(key: string): number {
+  pruneGuestLegalTrackerIfNeeded();
   const today = new Date().toISOString().split("T")[0];
   const entry = guestLegalTracker.get(key);
   if (!entry || entry.lastReset !== today) {
@@ -200,13 +202,16 @@ function incrementGuestCount(key: string): number {
   return entry.count;
 }
 
-// .unref(): jangan tahan event loop (lihat catatan di server/routes.ts).
-setInterval(() => {
+let guestLegalTrackerPrunedAt = 0;
+function pruneGuestLegalTrackerIfNeeded(): void {
+  const now = Date.now();
+  if (now - guestLegalTrackerPrunedAt < 60 * 60 * 1000) return;
+  guestLegalTrackerPrunedAt = now;
   const today = new Date().toISOString().split("T")[0];
-  for (const [key, val] of Array.from(guestLegalTracker.entries())) {
+  for (const [key, val] of guestLegalTracker) {
     if (val.lastReset !== today) guestLegalTracker.delete(key);
   }
-}, 60 * 60 * 1000).unref();
+}
 
 function getUserId(req: any): string | null {
   return req.user?.claims?.sub || req.user?.id || null;

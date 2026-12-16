@@ -16,6 +16,7 @@ import { z } from "zod";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { uploadFile, downloadFile, deleteFile, getStorageKey } from "./lib/object-storage";
 import { ensureUploadCleanupTable, reconcileUploadCleanup, startUploadCleanup } from "./lib/ruang-simpan-upload-cleanup";
+import { shouldApplyStartupMutations, shouldStartBackgroundWorkers } from "./lib/isolated-test-runtime";
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -457,7 +458,10 @@ export async function ingestRuangSimpanFile(
 
 export async function registerRuangSimpanRoutes(app: Express): Promise<void> {
 
-  // ── Base table DDL — runs safely on every server start ───────────────────
+  // Route registration must not mutate the database during ordinary development.
+  // Production retains its existing behavior; isolated preparation is explicitly opted in.
+  if (shouldApplyStartupMutations()) {
+  // ── Base table DDL ───────────────────────────────────────────────────────
   await pool.query(`
     CREATE TABLE IF NOT EXISTS ruang_simpan_folders (
       id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -541,7 +545,6 @@ export async function registerRuangSimpanRoutes(app: Express): Promise<void> {
 
   // Tabel permintaan akses dari biro jasa
   await ensureUploadCleanupTable();
-  startUploadCleanup();
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS ruang_simpan_access_requests (
@@ -606,6 +609,11 @@ export async function registerRuangSimpanRoutes(app: Express): Promise<void> {
     pool.query(`CREATE INDEX IF NOT EXISTS idx_rsal_owner       ON ruang_simpan_access_log(file_owner_user_id)`),
     pool.query(`CREATE INDEX IF NOT EXISTS idx_rsal_created     ON ruang_simpan_access_log(created_at DESC)`),
   ]);
+  }
+
+  // The immediate sweep is a background side effect, not part of route setup.
+  // It stays off in development unless the existing worker opt-in is set.
+  if (shouldStartBackgroundWorkers()) startUploadCleanup();
 
   // ── GET /api/ruang-simpan/overview ────────────────────────────────────────
   app.get("/api/ruang-simpan/overview", isAuthenticated, async (req: any, res) => {

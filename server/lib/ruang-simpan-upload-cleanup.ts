@@ -1,5 +1,6 @@
 import { pool } from "../db";
 import { deleteFileStrict } from "./object-storage";
+import { shouldStartBackgroundWorkers } from "./isolated-test-runtime";
 
 /** No FK: this intent must survive deletion of failed upload metadata. */
 export async function ensureUploadCleanupTable(): Promise<void> {
@@ -82,17 +83,27 @@ export async function reconcileUploadCleanup(storageKey?: string): Promise<void>
 }
 
 let cleanupTimer: ReturnType<typeof setInterval> | undefined;
-export function startUploadCleanup(): void {
-  if (cleanupTimer) return;
+export interface UploadCleanupWorkerDependencies {
+  sweep?: () => Promise<void>;
+  schedule?: (callback: () => void, delayMs: number) => ReturnType<typeof setInterval>;
+}
+
+export function startUploadCleanup(
+  dependencies: UploadCleanupWorkerDependencies = {},
+): boolean {
+  if (!shouldStartBackgroundWorkers() || cleanupTimer) return false;
   let running = false;
+  const reconcile = dependencies.sweep ?? (() => reconcileUploadCleanup());
   const sweep = async () => {
     if (running) return;
     running = true;
-    try { await reconcileUploadCleanup(); }
+    try { await reconcile(); }
     catch { console.error("[RuangSimpan] Upload cleanup sweep failed; intents retained"); }
     finally { running = false; }
   };
-  cleanupTimer = setInterval(() => { void sweep(); }, 60_000);
-  cleanupTimer.unref();
+  const schedule = dependencies.schedule ?? setInterval;
+  cleanupTimer = schedule(() => { void sweep(); }, 60_000);
+  cleanupTimer.unref?.();
   void sweep();
+  return true;
 }

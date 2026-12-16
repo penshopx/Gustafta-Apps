@@ -163,8 +163,9 @@ test("server startup does not expire synthetic subscriptions; dry-run is read-on
   const explicitRun = await request("/api/subscriptions/expire-check", ISOLATED_TEST_USERS.admin, {
     method: "POST",
   });
-  assert.equal(explicitRun.status, 200);
-  assert.equal((await explicitRun.json()).expiredCount, 1);
+  const explicitRunBody = await explicitRun.text();
+  assert.equal(explicitRun.status, 200, explicitRunBody);
+  assert.equal(JSON.parse(explicitRunBody).expiredCount, 1);
 
   const afterExplicitRun = await pool.query(
     `SELECT s.status, a.is_enabled
