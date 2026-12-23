@@ -5,6 +5,39 @@ description: Pembagian peran gustafta.my.id vs dokumenproyek.com yang sudah dise
 
 # Strategi dua domain (KEPUTUSAN BOS — final)
 
+## Arah domain terbaru — 24 Desember 2026
+
+Keputusan migrasi terbaru menggantikan pembagian kepemilikan domain tingkat
+tinggi di bagian Agustus 2026 di bawah:
+
+- `gustafta.com` menjadi domain induk platform dan etalase Gustafta.
+- `gustafta.my.id` direncanakan menjadi profil/manifesto Trilogi statis yang
+  terpisah. Setelah cutover diuji, `home.gustafta.my.id` direncanakan redirect
+  301 per halaman ke domain `.com`.
+- `app.gustafta.com` menjadi satu dashboard aplikasi; `bayar.gustafta.com`
+  menjadi checkout inti. Migrasi etalase `.com` mendahului konsolidasi dashboard
+  dan checkout; Gustafta Tutor menyusul.
+- `dokumenproyek.com` tetap jalur komersialisasi bisnis proyek/konstruksi,
+  dengan KabarKonstruksi dan komunitas sebagai layanan satelitnya, bukan domain
+  induk Gustafta.
+- `aspekindo.id` dan `asdamkindo.id` menaungi situs organisasi dan layanan
+  terkait. LSBU, LSP, PKB, dan PUB mempertahankan identitas, data pemohon,
+  penilaian, dan keputusan masing-masing; persiapan sertifikasi komersial tidak
+  berada di bawah domain LSBU/LSP.
+- Rute dashboard yang masih berupa draf: `/sbu`, `/tutor`, `/proyek`, `/simpan`,
+  `/klinik`, `/akademi`, `/skripsi`, `/kompetensi`. Compliance Hub belum
+  ditempatkan dan daftar aplikasi belum final.
+- Tidak ada pembelian domain baru atau perubahan DNS/kode dari keputusan ini.
+  Nilai DNS, metode domain kustom Scalev, harga/kuota, nomor WhatsApp, serta
+  beberapa prioritas produk masih memerlukan konfirmasi owner.
+
+**Why:** Pemilik menyampaikan arsitektur migrasi baru pada 24 Desember 2026,
+mengubah peran `gustafta.com` dan `gustafta.my.id` serta urutan konsolidasi.
+
+**How to apply:** Untuk rencana migrasi, gunakan arah terbaru ini; anggap detail
+Agustus di bawah sebagai historis bila bertentangan. Jangan lakukan cutover,
+ubah deployment, database, domain, atau DNS tanpa persetujuan tahap khusus.
+
 - **gustafta.my.id = platform/rumah besar.** Semua produk AI, ebook, toolkit, ruang-ruang, akun pelanggan, database. Terus dilengkapi di sini.
 - Integrasi SBU–Ruang Simpan tetap harus memakai `https://gustafta.my.id`, bukan mengganti alamat integrasi ke domain `.replit.app`.
 

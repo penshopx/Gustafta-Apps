@@ -91,7 +91,7 @@
 - [CASHFLOW-PBJ product line](cashflow-pbj-line.md) — Pak Arga + 7 spesialis (claw-catalog), toolkit /toolkit-cashflow, harga simulasi CASHFLOW_TIERS; aturan konten & topik terlarang terkunci.
 - [Happy-dom full-page render livelock](full-page-vitest-preseed-cache.md) — page-mount tests hang with zero output when loading-phase `data = []` sync effects loop; pre-seed the query cache.
 - [Dedupe migration dependents](dedupe-migration-dependents.md) — never delete duplicate parent rows before window-rank-deduping CASCADE children and recomputing derived aggregates in the same tx.
-- [Strategi dua domain](two-domain-strategy.md) — gustafta.my.id = platform (semua produk+data); dokumenproyek.com = etalase tanpa DB pelanggan + jasa manusia; rak /ebook-toolkit data-driven, ebook = lead gratis + premium terkunci.
+- [Arsitektur migrasi domain Gustafta](two-domain-strategy.md) — arah terbaru menjadikan gustafta.com domain induk, .my.id manifesto statis, app/bayar sebagai dashboard dan checkout; detail cutover tetap perlu persetujuan.
 - [Prod shares dev DB](prod-shares-dev-db.md) — treat DB edits as instantly live; verify the exact deployment target, since custom and primary domains can serve different releases.
 - [Public chat ownership](public-anon-chat-sessionid.md) — conversation names are not credentials; bind saved answers to accounts/server sessions and quarantine unowned history.
 - [Floating chat global ownership](floating-chat-single-owner.md) — App owns exactly two official public widgets; never mount per-page copies, and keep only one panel open.
